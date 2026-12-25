@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Документация - GigaSparse</title>
+    <meta name="description" content="Техническая документация GigaSparse: Memory Wall, метрики, Co-Simulator." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../assets/css/base.css" />
+</head>
+<body>
+
+    <div class="bg-grid"></div>
+    <div class="glow-orb"></div>
+    <div class="glow-orb"></div>
+
+    <nav class="container">
+        <div class="navbar">
+            <a href="../index.html" class="logo">
+                <div class="logo-icon">G</div>
+                <span class="logo-text">Giga<span>Sparse</span></span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="../index.html" data-translate="nav_home">Главная</a></li>
+                <li><a href="../examples/index.html" data-translate="nav_examples">Примеры</a></li>
+                <li><a href="index.html" class="nav-cta" data-translate="nav_docs">Документация</a></li>
+            </ul>
+            <div class="lang-switcher">
+                <button class="lang-btn active" data-lang="ru" onclick="switchLanguage('ru')">RU</button>
+                <button class="lang-btn" data-lang="en" onclick="switchLanguage('en')">EN</button>
+                <button class="lang-btn" data-lang="zh" onclick="switchLanguage('zh')">中文</button>
+            </div>
+            <button class="hamburger" onclick="toggleMobileMenu()" aria-label="Меню">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+        <div class="mobile-menu" id="mobileMenu">
+            <a href="../index.html" data-translate="nav_home">Главная</a>
+            <a href="../examples/index.html" data-translate="nav_examples">Примеры</a>
+            <a href="index.html" style="color:#2563eb;font-weight:600;" data-translate="nav_docs">Документация →</a>
+        </div>
+    </nav>
+
+    <section class="hero container">
+        <div class="hero-badge">
+            <span class="dot"></span>
+            <span data-translate="docs_badge">Документация</span>
+        </div>
+        <h1 class="hero-title">
+            Документация <span class="highlight">GigaSparse</span>
+        </h1>
+        <p class="hero-subtitle" data-translate="docs_subtitle">
+            Технические материалы: Memory Wall, метрики и симулятор эффективности
+        </p>
+    </section>
+
+    <section class="container" style="padding: 40px 0 80px;">
+        <div class="flows-grid">
+
+            <a href="memory-wall.html" class="flow-card inference">
+                <div class="glow"></div>
+                <div class="flow-title">
+                    <span data-translate="doc_mw_title">Sparse.Memory Wall</span>
+                    <span class="badge active" data-translate="badge_active">Доступен</span>
+                </div>
+                <p class="flow-desc" data-translate="doc_mw_desc">
+                    Суть стены памяти и как GigaSparse её преодолевает.
+                </p>
+                <div class="flow-arrow" data-translate="flow_open">Открыть →</div>
+            </a>
+
+            <a href="memory-wall-metrics.html" class="flow-card training">
+                <div class="glow"></div>
+                <div class="flow-title">
+                    <span data-translate="doc_mwm_title">Sparse.Memory Wall - МЕТРИКИ</span>
+                    <span class="badge active" data-translate="badge_active">Доступен</span>
+                </div>
+                <p class="flow-desc" data-translate="doc_mwm_desc">
+                    Все метрики Memory Wall и состав Sparse Dashboard.
+                </p>
+                <div class="flow-tags">
+                    <span class="flow-tag purple">A100</span>
+                    <span class="flow-tag purple">H100</span>
+                    <span class="flow-tag purple">B200</span>
+                </div>
+                <div class="flow-arrow purple-arrow" data-translate="flow_open">Открыть →</div>
+            </a>
+
+            <a href="co-simulator.html" class="flow-card hpc-interconnect">
+                <div class="glow"></div>
+                <div class="flow-title">
+                    <span data-translate="doc_cs_title">Sparse.Co-Simulator</span>
+                    <span class="badge mock" data-translate="badge_dev">В разработке</span>
+                </div>
+                <p class="flow-desc" data-translate="doc_cs_desc">
+                    Симулятор Sparse-эффективности: почему он доказывает преимущества технологии.
+                </p>
+                <div class="flow-tags">
+                    <span class="flow-tag gold">C++ FSM</span>
+                    <span class="flow-tag gold">Ramulator</span>
+                    <span class="flow-tag gold">Verilator</span>
+                </div>
+                <div class="flow-arrow mock-arrow" data-translate="flow_open">Открыть →</div>
+            </a>
+
+            <a href="co-simulator-metrics.html" class="flow-card hpc-server">
+                <div class="glow"></div>
+                <div class="flow-title">
+                    <span data-translate="doc_csm_title">GigaSparse - МЕТРИКИ</span>
+                    <span class="badge mock" data-translate="badge_dev">В разработке</span>
+                </div>
+                <p class="flow-desc" data-translate="doc_csm_desc">
+                    Основные метрики GigaSparse VS GPU и сопоставление с Sparse Dashboard GPU.
+                </p>
+                <div class="flow-tags">
+                    <span class="flow-tag pink">Sparse Dashboard</span>
+                </div>
+                <div class="flow-arrow pink-arrow" data-translate="flow_open">Открыть →</div>
+            </a>
+
+        </div>
+    </section>
+
+    <footer class="container footer">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <a href="../index.html" class="logo" style="text-decoration:none;">
+                    <div class="logo-icon" style="width:32px;height:32px;font-size:14px;">G</div>
+                    <span class="logo-text" style="font-size:20px;">Giga<span>Sparse</span></span>
+                </a>
+                <p data-translate="footer_desc">GigaSparse - Fabless IP для AI ускорителей нового поколения.</p>
+            </div>
+            <div class="footer-col">
+                <h4 data-translate="footer_products">Продукты</h4>
+                <ul>
+                    <li><a href="../examples/llm-attention.html" data-translate="footer_inference">GigaSparse для LLM Attention</a></li>
+                    <li><a href="../examples/neuromorphic.html" style="color:#a78bfa;" data-translate="footer_training">GigaSparse для Нейроморфов</a></li>
+                    <li><a href="../examples/edge-ai.html" style="color:#fbbf24;" data-translate="footer_hpc_interconnect">Ultra-Low Power for Edge AI</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4 data-translate="footer_resources">Ресурсы</h4>
+                <ul>
+                    <li><a href="index.html" data-translate="footer_docs">Документация</a></li>
+                    <li><a href="../examples/index.html" data-translate="footer_examples">Примеры</a></li>
+                    <li><a href="https://github.com/" target="_blank" rel="noopener">GitHub</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4 data-translate="footer_company">Компания</h4>
+                <ul>
+                    <li><a href="../about.html" data-translate="footer_about">О нас</a></li>
+                    <li><a href="../team.html" data-translate="footer_team">Команда</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© 2026 GigaSparse. All rights reserved.</span>
+            <div class="footer-bottom-links">
+                <a href="#">Twitter</a>
+                <a href="#">LinkedIn</a>
+                <a href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../assets/js/common.js"></script>
+</body>
+</html>

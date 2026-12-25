@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sparse.Memory Wall - Документация GigaSparse</title>
+    <meta name="description" content="Memory Wall - разница между скоростью вычислений и скоростью передачи данных из памяти. Почему это острая проблема для больших языковых моделей и как это доказать." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../assets/css/base.css" />
+</head>
+<body>
+
+    <div class="bg-grid"></div>
+    <div class="glow-orb"></div>
+    <div class="glow-orb"></div>
+
+    <!-- ===== NAVBAR ===== -->
+    <nav class="container">
+        <div class="navbar">
+            <a href="../index.html" class="logo">
+                <div class="logo-icon">G</div>
+                <span class="logo-text">Giga<span>Sparse</span></span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="../index.html" data-translate="nav_home">Главная</a></li>
+                <li><a href="../examples/index.html" data-translate="nav_examples">Примеры</a></li>
+                <li><a href="index.html" data-translate="nav_docs_back">← Документация</a></li>
+            </ul>
+            <div class="lang-switcher">
+                <button class="lang-btn active" data-lang="ru" onclick="switchLanguage('ru')">RU</button>
+                <button class="lang-btn" data-lang="en" onclick="switchLanguage('en')">EN</button>
+                <button class="lang-btn" data-lang="zh" onclick="switchLanguage('zh')">中文</button>
+            </div>
+            <button class="hamburger" onclick="toggleMobileMenu()" aria-label="Меню">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+        <div class="mobile-menu" id="mobileMenu">
+            <a href="../index.html" data-translate="nav_home">Главная</a>
+            <a href="../examples/index.html" data-translate="nav_examples">Примеры</a>
+            <a href="index.html" data-translate="nav_docs_back">← Документация</a>
+        </div>
+    </nav>
+
+    <!-- ===== BREADCRUMBS ===== -->
+    <div class="container" style="font-size:13px; color:#64748b; padding-top: 12px;">
+        <a href="../index.html" style="color:#64748b; text-decoration:none;" data-translate="breadcrumb_home">Главная</a> /
+        <a href="index.html" style="color:#64748b; text-decoration:none;" data-translate="breadcrumb_docs">Документация</a> /
+        <span style="color:#e5e7eb;">Sparse.Memory Wall</span>
+    </div>
+
+    <!-- ===== HERO + ONE-LINER + ЛИД ===== -->
+    <section class="hero container" style="padding-top: 20px;">
+        <div class="hero-badge">
+            <span class="dot"></span>
+            <span data-translate="doc_mw_badge">Документация · 2.1</span>
+        </div>
+        <h1 class="hero-title" style="font-size: clamp(32px, 5vw, 56px);">
+            Sparse.<span class="highlight">Memory Wall</span>
+        </h1>
+        <p class="hero-subtitle" style="max-width: 820px;" data-translate="doc_mw_hero_subtitle">
+            Memory Wall - разница между скоростью вычислений и скоростью передачи данных из памяти. Для больших языковых моделей эта разница стала главным ограничением. Здесь описано, почему проблема острая и как её можно верифицировать.
+        </p>
+
+        <!-- One-liner для инвестора -->
+        <div style="max-width: 860px; margin: 24px auto 0; padding: 24px 28px; background: linear-gradient(135deg, rgba(248,113,113,0.08), rgba(234,179,8,0.05)); border: 1px solid rgba(248,113,113,0.25); border-radius: 18px; text-align: left;">
+            <p style="font-size: clamp(17px, 1.8vw, 20px); font-weight: 600; color: #e5e7eb; line-height: 1.5; margin: 0;" data-translate="doc_mw_one_liner">
+                Современные GPU тратят больше времени на перемещение данных между чипом и памятью, чем на сами вычисления. На разреженных нагрузках - Sparse Attention, mixture-of-experts, сбор по индексам - этот разрыв только усиливается.
+            </p>
+        </div>
+    </section>
+
+    <!-- ===== IN-PAGE TOC ===== -->
+    <div class="container">
+        <div class="lp-toc">
+            <a href="#what" data-translate="doc_mw_toc_what">Что такое Memory Wall</a>
+            <a href="#where" data-translate="doc_mw_toc_where">Где возникает проблема</a>
+            <a href="#why-not" data-translate="doc_mw_toc_why">Почему не решается программно</a>
+            <a href="#compromises" data-translate="doc_mw_toc_compromises">Архитектурные компромиссы</a>
+            <a href="#industry" data-translate="doc_mw_toc_industry">Последствия для индустрии</a>
+            <a href="#proof" data-translate="doc_mw_toc_proof">Как мы доказываем</a>
+        </div>
+    </div>
+
+    <!-- ===== 1. ЧТО ТАКОЕ MEMORY WALL ===== -->
+    <section class="section container" id="what">
+        <h2 class="section-title"><span class="num">1</span> <span data-translate="doc_mw_s1_title">Что такое Memory Wall</span></h2>
+        <p class="section-subtitle" data-translate="doc_mw_s1_subtitle">
+            Memory Wall - ситуация, когда производительность GPU/NPU ограничена не скоростью вычислений, а скоростью передачи данных из памяти.
+        </p>
+
+        <div class="card-grid">
+            <div class="card">
+                <h3 data-translate="doc_mw_cause1_title">Причина первая: разница в скорости</h3>
+                <p data-translate="doc_mw_cause1_body">
+                    Скорость вычислений растёт быстрее, чем скорость передачи данных из памяти. Современный GPU способен выполнять триллионы операций в секунду, но пропускная способность памяти измеряется в сотнях гигабайт в секунду. Разница между этими величинами достигает двух порядков. Вычислитель простаивает, потому что не успевает получать данные.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="doc_mw_cause2_title">Причина вторая: разреженность</h3>
+                <p data-translate="doc_mw_cause2_body">
+                    На разреженных нагрузках проблема усиливается. Вместо крупных последовательных транзакций вычислитель получает множество мелких чтений по случайным адресам. Каждое такое чтение - отдельная транзакция к памяти, и большая часть пропускной способности тратится на служебные данные, а не на полезную информацию. Это происходит в Sparse Attention, mixture-of-experts и при сборе данных по индексам.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="doc_mw_cause3_title">Почему вычислитель простаивает</h3>
+                <p data-translate="doc_mw_cause3_body">
+                    Вычислительные блоки загружены на малую долю своей потенциальной мощности. Шина памяти используется на малую долю своей потенциальной пропускной способности. Задача, которая должна быть ограничена вычислениями (compute-bound), становится задачей, ограниченной памятью (memory-bound). Время уходит на ожидание данных, а не на полезную работу.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="doc_mw_cause4_title">Почему это не решается увеличением памяти</h3>
+                <p data-translate="doc_mw_cause4_body">
+                    Memory Wall нельзя устранить простым увеличением пропускной способности памяти. Разреженные паттерны доступа разрушают локальность: данные запрашиваются мелкими кусками по случайным адресам, и кэш-иерархия не может их удержать. Увеличение памяти не помогает, потому что проблема не в объёме, а в характере доступа.
+                </p>
+            </div>
+        </div>
+
+        <div class="mw-callout mw-callout-definition" style="margin-top:24px;">
+            <strong data-translate="doc_mw_s1_conclusion_title">Почему это важно для разработки AI-чипа.</strong>
+            <span data-translate="doc_mw_s1_conclusion_body">
+                Memory Wall - это неспособность универсального вычислителя справиться с нерегулярным доступом. Универсальные GPU оптимизированы для плотных матричных умножений, где данные читаются крупными блоками. На разреженных нагрузках эта оптимизация перестаёт работать.
+            </span>
+        </div>
+    </section>
+
+    <!-- ===== 2. ГДЕ ВОЗНИКАЕТ ПРОБЛЕМА ===== -->
+    <section class="section container" id="where">
+        <h2 class="section-title"><span class="num">2</span> <span data-translate="doc_mw_s2_title">Где именно возникает проблема</span></h2>
+        <p class="section-subtitle" data-translate="doc_mw_s2_subtitle">
+            Memory Wall проявляется в трёх сценариях работы больших языковых моделей, и в каждом - по-своему.
+        </p>
+
+        <div class="card-grid">
+            <div class="card" style="border-left: 3px solid #f87171;">
+                <h3 data-translate="doc_mw_where1_title">Prefill: обработка длинных контекстов</h3>
+                <p data-translate="doc_mw_where1_body">
+                    На входе модель получает весь контекст. Стандартное внимание имеет квадратичную сложность: для контекста в миллион токенов это триллионы операций. Sparse Attention - единственный практический способ обрабатывать такие длины. Но выбранные токены разбросаны по памяти, и GPU выполняет множество мелких чтений по случайным адресам. Утилизация шины падает, и разреженное внимание работает медленнее плотного.
+                </p>
+            </div>
+            <div class="card" style="border-left: 3px solid #60a5fa;">
+                <h3 data-translate="doc_mw_where2_title">Decode: генерация токенов</h3>
+                <p data-translate="doc_mw_where2_body">
+                    На каждом шаге генерации нужно загрузить веса модели. Это задача, ограниченная памятью: вычислитель простаивает в ожидании данных из внешней памяти. Чем больше модель, тем острее проблема. При генерации одного пользователя batch size равен единице, и универсальные GPU загружены слабо.
+                </p>
+            </div>
+            <div class="card" style="border-left: 3px solid #fbbf24;">
+                <h3 data-translate="doc_mw_where3_title">Mixture-of-experts: выбор экспертов</h3>
+                <p data-translate="doc_mw_where3_body">
+                    В моделях с mixture-of-experts на каждом шаге загружаются веса только выбранных экспертов. Но они хранятся в произвольных областях памяти. Выбор экспертов - это ещё один вид разреженного доступа, который разрушает локальность. Вычислители простаивают в ожидании данных из памяти.
+                </p>
+            </div>
+        </div>
+
+        <div class="mw-callout mw-callout-example" style="margin-top:24px;">
+            <strong data-translate="doc_mw_s2_conclusion_title">Что общего у этих сценариев.</strong>
+            <span data-translate="doc_mw_s2_conclusion_body">
+                Во всех трёх случаях данные запрашиваются мелкими кусками по случайным адресам. Это разрушает локальность, на которую рассчитана кэш-иерархия универсального GPU. Чем больше модель и чем длиннее контекст, тем острее проблема. Memory Wall - это общая фундаментальная проблема для всех больших языковых моделей, а не для одной конкретной архитектуры.
+            </span>
+        </div>
+    </section>
+
+    <!-- ===== 3. ПОЧЕМУ НЕ РЕШАЕТСЯ ПРОГРАММНО ===== -->
+    <section class="section container" id="why-not">
+        <h2 class="section-title"><span class="num">3</span> <span data-translate="doc_mw_s3_title">Почему проблема не решается программными методами</span></h2>
+        <p class="section-subtitle" data-translate="doc_mw_s3_subtitle">
+            Программные оптимизации дают ускорение, но не устраняют суть проблемы. Современные GPU оптимизированы для плотных матричных умножений.
+        </p>
+
+        <div class="card-grid">
+            <div class="card">
+                <h3 data-translate="doc_mw_why1_title">Нет аппаратной поддержки сбора по индексам</h3>
+                <p data-translate="doc_mw_why1_body">
+                    Сбор данных по произвольному списку индексов выполняется программно: каждый элемент читается отдельной инструкцией. Нет аппаратного механизма, который мог бы собрать данные по списку за одну операцию. Это ключевое ограничение для Sparse Attention и mixture-of-experts.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="doc_mw_why2_title">Нет аппаратной фильтрации на лету</h3>
+                <p data-translate="doc_mw_why2_body">
+                    Фильтрация нерелевантных данных выполняется после загрузки в вычислитель. Это значит, что данные, которые не будут использованы, всё равно проходят через шину памяти и занимают место в кэше. Аппаратный фильтр, который блокировал бы запись ненужных элементов до обращения к памяти, отсутствует.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="doc_mw_why3_title">Нет группировки случайных запросов</h3>
+                <p data-translate="doc_mw_why3_body">
+                    Случайные обращения к памяти не группируются в крупные транзакции. Каждое чтение - отдельная транзакция, и большая часть пропускной способности тратится на служебные данные. Аппаратный механизм, который сортировал бы адреса и объединял соседние обращения в крупные пакеты, отсутствует.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="doc_mw_why4_title">Программные оптимизации достигли предела</h3>
+                <p data-translate="doc_mw_why4_body">
+                    Программные оптимизации внимания (FlashAttention и его варианты) дают ускорение, но не устраняют суть проблемы. Они работают с теми же паттернами доступа и сталкиваются с теми же ограничениями. Дальнейшее ускорение требует аппаратной поддержки, которой у универсальных GPU нет.
+                </p>
+            </div>
+        </div>
+
+        <div class="mw-callout mw-callout-honest" style="margin-top:24px;">
+            <strong data-translate="doc_mw_s3_conclusion_title">Почему это важно для разработки AI-чипа.</strong>
+            <span data-translate="doc_mw_s3_conclusion_body">
+                Универсальные GPU оптимизированы для плотных матричных умножений, где данные читаются крупными блоками. На разреженных нагрузках эта оптимизация перестаёт работать. Программные методы могут частично компенсировать проблему, но не устранить её полностью. Нужна аппаратная поддержка, которой у универсальных GPU нет.
+            </span>
+        </div>
+    </section>
+
+    <!-- ===== 4. АРХИТЕКТУРНЫЕ КОМПРОМИССЫ ===== -->
+    <section class="section container" id="compromises">
+        <h2 class="section-title"><span class="num">4</span> <span data-translate="doc_mw_s4_title">Архитектурные компромиссы</span></h2>
+        <p class="section-subtitle" data-translate="doc_mw_s4_subtitle">
+            Чтобы Sparse Attention работал на универсальных GPU, разработчики моделей вынуждены идти на компромиссы, которые ограничивают качество модели и увеличивают стоимость.
+        </p>
+
+        <div class="card-grid">
+            <div class="card">
+                <h3 data-translate="doc_mw_comp1_title">Сокращение числа голов внимания</h3>
+                <p data-translate="doc_mw_comp1_body">
+                    Каждая голова внимания выполняет независимые случайные обращения к памяти. Чем больше голов, тем больше случайных обращений и тем острее Memory Wall. Чтобы уменьшить нагрузку на память, разработчики переходят от multi-head к multi-query: несколько голов используют общие данные. Это снижает нагрузку, но ограничивает выразительность модели.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="doc_mw_comp2_title">Увеличение числа параметров</h3>
+                <p data-translate="doc_mw_comp2_body">
+                    Когда число голов сокращают ради памяти, модели требуется больше параметров для сохранения качества. Это увеличивает стоимость обучения и инференса. Компромисс между памятью и качеством становится неизбежным.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="doc_mw_comp3_title">Ограничение на архитектуру внимания</h3>
+                <p data-translate="doc_mw_comp3_body">
+                    Некоторые архитектуры внимания, которые могли бы быть эффективнее, не поддерживаются универсальными GPU для разреженных паттернов. Разработчики моделей вынуждены выбирать из того, что поддерживается, а не из того, что оптимально для задачи.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="doc_mw_comp4_title">Рост стоимости инференса</h3>
+                <p data-translate="doc_mw_comp4_body">
+                    Все эти компромиссы увеличивают стоимость инференса. Больше параметров - больше памяти - больше энергии - выше стоимость. В конечном счёте это ограничивает доступность больших языковых моделей для широкого круга задач.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== 5. ЧТО ЭТО ЗНАЧИТ ДЛЯ ИНДУСТРИИ ===== -->
+    <section class="section container" id="industry">
+        <h2 class="section-title"><span class="num">5</span> <span data-translate="doc_mw_s5_title">Последствия для индустрии</span></h2>
+        <p class="section-subtitle" data-translate="doc_mw_s5_subtitle">
+            Memory Wall - это глобальная проблема, которая усиливается с каждым поколением моделей. Она создаёт условия для новых архитектурных решений.
+        </p>
+
+        <div class="card-grid">
+            <div class="card">
+                <h3 data-translate="doc_mw_ind1_title">Проблема глобальная</h3>
+                <p data-translate="doc_mw_ind1_body">
+                    Аналогичные проблемы возникают у всех разработчиков больших языковых моделей. Публичные релизы моделей с длинными контекстами и mixture-of-experts подтверждают, что Memory Wall - это не проблема одной компании, а вызов для всей индустрии.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="doc_mw_ind2_title">Тренд усиливается</h3>
+                <p data-translate="doc_mw_ind2_body">
+                    Модели растут: контексты в сотни тысяч и миллионы токенов уже не редкость. Mixture-of-experts становится стандартом для больших моделей. Оба тренда усиливают эффект Memory Wall. Чем больше модель и чем длиннее контекст, тем острее проблема.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="doc_mw_ind3_title">Окно возможности</h3>
+                <p data-translate="doc_mw_ind3_body">
+                    Индустрия уже признала проблему: появляются специализированные решения для отдельных аспектов Memory Wall. Но ниша аппаратной поддержки динамической разреженности остаётся свободной. Это окно возможности для новых архитектурных решений.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="doc_mw_ind4_title">Почему сейчас</h3>
+                <p data-translate="doc_mw_ind4_body">
+                    Проблема настолько фундаментальная, что быстро не решится. Публичное научное поле подтверждает, что аппаратное ускорение разреженных нагрузок даёт заметный выигрыш (до 2,5× на FPGA, по данным FAST-Prefill). Санкционные ограничения делают импортозамещение критичным. Всё это создаёт условия для новых архитектур.
+                </p>
+            </div>
+        </div>
+
+        <div class="mw-callout mw-callout-definition" style="margin-top:24px;">
+            <strong data-translate="doc_mw_s5_conclusion_title">Почему это важно для проекта.</strong>
+            <span data-translate="doc_mw_s5_conclusion_body">
+                Memory Wall - это не узкая техническая проблема, а фундаментальный вызов для всей индустрии больших языковых моделей. Решение этой проблемы открывает рынок, который растёт с каждым поколением моделей. GigaSparse нацелен именно на этот рынок.
+            </span>
+        </div>
+    </section>
+
+    <!-- ===== 6. КАК МЫ ДОКАЗЫВАЕМ ===== -->
+    <section class="section container" id="proof">
+        <h2 class="section-title"><span class="num">6</span> <span data-translate="doc_mw_s6_title">Как мы доказываем, что проблема реальна</span></h2>
+        <p class="section-subtitle" data-translate="doc_mw_s6_subtitle">
+            Memory Wall - это измеримая проблема. Мы доказываем её существование тремя способами.
+        </p>
+
+        <div class="card-grid">
+            <div class="card">
+                <h3 data-translate="doc_mw_proof1_title">Публичное научное поле</h3>
+                <p data-translate="doc_mw_proof1_body">
+                    Проблема Memory Wall для разреженных нагрузок - одна из самых активных тем в исследованиях. Публикуются работы по оптимизации внимания для GPU, по аппаратному ускорению разреженных нагрузок на FPGA, по специализированным архитектурам для разреженных вычислений. Это не единичная проблема одного заказчика, а глобальный вызов, признанный академическим сообществом.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="doc_mw_proof2_title">Воспроизводимые измерения</h3>
+                <p data-translate="doc_mw_proof2_body">
+                    Memory Wall измеряется на реальных профилях GPU-ядер. Метрики утилизации шины, конфликтов памяти, простоев вычислителей показывают, насколько остро проблема проявляется в конкретных нагрузках. Эти измерения воспроизводимы: любой может повторить их на своём оборудовании.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="doc_mw_proof3_title">Практические кейсы</h3>
+                <p data-translate="doc_mw_proof3_body">
+                    Внедрение Sparse Attention в реальные модели показывает, что разреженное внимание работает медленнее плотного на универсальных GPU. Это не теоретическая оценка, а измеренный результат. Проблема проявляется на практике, а не только в лабораторных условиях.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="doc_mw_proof4_title">Сравнение с эталоном</h3>
+                <p data-translate="doc_mw_proof4_body">
+                    Мы сравниваем поведение разреженных нагрузок с плотными на одном и том же оборудовании. Разница в утилизации шины, в загрузке вычислителей, в энергозатратах показывает, насколько Memory Wall ограничивает производительность. Это сравнение воспроизводимо и не зависит от конкретной модели.
+                </p>
+            </div>
+        </div>
+
+        <div class="mw-callout mw-callout-example" style="margin-top:24px;">
+            <strong data-translate="doc_mw_s6_conclusion_title">Что это даёт.</strong>
+            <span data-translate="doc_mw_s6_conclusion_body">
+                Memory Wall - это измеримая проблема, которая подтверждается публичным научным полем, воспроизводимыми измерениями и практическими кейсами. Метрики, которые мы получаем, описаны на странице <a href="memory-wall-metrics.html" style="color:#60a5fa;">Метрики Memory Wall</a>. Методика измерений - на странице <a href="co-simulator.html" style="color:#60a5fa;">Sparse.Co-Simulator</a>.
+            </span>
+        </div>
+    </section>
+
+    <!-- ===== 7. ЧТО ДАЛЬШЕ ===== -->
+    <section class="section container" id="next">
+        <h2 class="section-title"><span class="num">7</span> <span data-translate="doc_mw_s7_title">Что дальше</span></h2>
+        <p class="section-subtitle" data-translate="doc_mw_s7_subtitle">
+            Технические определения метрик, методика измерений и полный whitepaper.
+        </p>
+
+        <div class="card-grid">
+            <div class="card">
+                <h3 data-translate="doc_mw_next1_title">Метрики Memory Wall</h3>
+                <p data-translate="doc_mw_next1_body">
+                    Определения метрик, по которым видно проблему: кэш, шина, очереди, простои.
+                </p>
+                <a href="memory-wall-metrics.html" class="flow-arrow" data-translate="doc_mw_next1_link">Перейти →</a>
+            </div>
+            <div class="card">
+                <h3 data-translate="doc_mw_next2_title">Sparse.Co-Simulator</h3>
+                <p data-translate="doc_mw_next2_body">
+                    Программная модель GigaSparse: зачем нужен симулятор, что моделируется, какие гипотезы проверяются.
+                </p>
+                <a href="co-simulator.html" class="flow-arrow" data-translate="doc_mw_next2_link">Перейти →</a>
+            </div>
+            <div class="card">
+                <h3 data-translate="doc_mw_next3_title">Whitepaper</h3>
+                <p data-translate="doc_mw_next3_body">
+                    Полная версия: проблема, решение, архитектура, дорожная карта, риски, открытые вопросы.
+                </p>
+                <a href="../index.html#contacts" class="flow-arrow" data-translate="doc_mw_next3_link">Запросить →</a>
+            </div>
+        </div>
+
+        <div style="margin-top: 48px; display:flex; gap:16px; flex-wrap:wrap;">
+            <a href="index.html" class="btn-secondary" data-translate="doc_mw_back">← Документация</a>
+            <a href="memory-wall-metrics.html" class="btn-primary" data-translate="doc_mw_next1_btn">Метрики Memory Wall →</a>
+        </div>
+    </section>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="container footer">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <a href="../index.html" class="logo" style="text-decoration:none;">
+                    <div class="logo-icon" style="width:32px;height:32px;font-size:14px;">G</div>
+                    <span class="logo-text" style="font-size:20px;">Giga<span>Sparse</span></span>
+                </a>
+                <p data-translate="footer_desc">GigaSparse - Fabless IP для AI ускорителей нового поколения.</p>
+            </div>
+            <div class="footer-col">
+                <h4 data-translate="footer_products">Продукты</h4>
+                <ul>
+                    <li><a href="../examples/llm-attention.html" data-translate="footer_inference">GigaSparse для LLM Attention</a></li>
+                    <li><a href="../examples/neuromorphic.html" style="color:#a78bfa;" data-translate="footer_training">GigaSparse для Нейроморфов</a></li>
+                    <li><a href="../examples/edge-ai.html" style="color:#fbbf24;" data-translate="footer_hpc_interconnect">Ultra-Low Power for Edge AI</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4 data-translate="footer_resources">Ресурсы</h4>
+                <ul>
+                    <li><a href="index.html" data-translate="footer_docs">Документация</a></li>
+                    <li><a href="../examples/index.html" data-translate="footer_examples">Примеры</a></li>
+                    <li><a href="https://github.com/" target="_blank" rel="noopener">GitHub</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4 data-translate="footer_company">Компания</h4>
+                <ul>
+                    <li><a href="../about.html" data-translate="footer_about">О нас</a></li>
+                    <li><a href="../team.html" data-translate="footer_team">Команда</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© 2026 GigaSparse. All rights reserved.</span>
+            <div class="footer-bottom-links">
+                <a href="#">Twitter</a>
+                <a href="#">LinkedIn</a>
+                <a href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../assets/js/common.js"></script>
+</body>
+</html>

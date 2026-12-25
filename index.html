@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GigaSparse - Fabless IP для AI ускорителей</title>
+    <meta name="description" content="GigaSparse - аппаратная оркестрация данных для AI ускорителей: Sparse attention, нейроморфные вычисления, Ultra-Low Power Edge AI." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="assets/css/base.css" />
+</head>
+<body>
+
+    <div class="bg-grid"></div>
+    <div class="glow-orb"></div>
+    <div class="glow-orb"></div>
+
+    <!-- ===== NAVBAR ===== -->
+    <nav class="container">
+        <div class="navbar">
+            <a href="index.html" class="logo">
+                <div class="logo-icon">G</div>
+                <span class="logo-text">Giga<span>Sparse</span></span>
+            </a>
+
+            <ul class="nav-links">
+                <li><a href="#flows" data-translate="nav_flows">Стадии MVP</a></li>
+                <li><a href="about.html" data-translate="nav_ai">GigaSparse</a></li>
+                <li><a href="docs/index.html" data-translate="nav_docs">Документация</a></li>
+                <li><a href="#contacts" data-translate="nav_contacts">Контакты</a></li>
+                <li><a href="examples/index.html" class="nav-cta" data-translate="nav_examples">Примеры</a></li>
+            </ul>
+
+            <!-- Language Switcher -->
+            <div class="lang-switcher">
+                <button class="lang-btn active" data-lang="ru" onclick="switchLanguage('ru')">RU</button>
+                <button class="lang-btn" data-lang="en" onclick="switchLanguage('en')">EN</button>
+                <button class="lang-btn" data-lang="zh" onclick="switchLanguage('zh')">中文</button>
+            </div>
+
+            <button class="hamburger" onclick="toggleMobileMenu()" aria-label="Меню">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+
+        <div class="mobile-menu" id="mobileMenu">
+            <a href="#flows" data-translate="nav_flows">Стадии MVP</a>
+            <a href="about.html" data-translate="nav_ai">GigaSparse</a>
+            <a href="docs/index.html" data-translate="nav_docs">Документация</a>
+            <a href="#contacts" data-translate="nav_contacts">Контакты</a>
+            <a href="examples/index.html" style="color:#2563eb;font-weight:600;" data-translate="nav_examples">Примеры →</a>
+        </div>
+    </nav>
+
+    <!-- ===== HERO ===== -->
+    <section class="hero container">
+        <div class="hero-badge">
+            <span class="dot"></span>
+            <span data-translate="hero_badge">Fabless IP для широкого класса AI-ускорителей</span>
+        </div>
+
+        <h1 class="hero-title">
+            Giga<span class="highlight">Sparse</span>
+        </h1>
+
+        <p class="hero-subtitle" data-translate="hero_subtitle">
+            Аппаратная оркестрация данных - от Sparse attention до событийных сенсоров
+        </p>
+
+        <div class="hero-actions">
+            <a href="examples/index.html" class="btn-primary" data-translate="hero_cta">Примеры использования</a>
+            <a href="docs/index.html" class="btn-secondary" data-translate="hero_docs">📖 Документация</a>
+        </div>
+
+        <div class="status-row">
+            <div class="status-item">
+                <span class="status-dot mock"></span>
+                <span class="status-label mock" data-translate="status_ai_inference">GigaSparse для LLM Attention</span>
+                <span class="status-tag mock" data-translate="status_dev">в разработке</span>
+            </div>
+            <div class="status-item">
+                <span class="status-dot mock"></span>
+                <span class="status-label mock" data-translate="status_ai_training">GigaSparse для Нейроморфов</span>
+                <span class="status-tag mock" data-translate="status_dev">в разработке</span>
+            </div>
+            <div class="status-item">
+                <span class="status-dot mock"></span>
+                <span class="status-label mock" data-translate="status_hpc_interconnect">Ultra-Low Power for Edge AI</span>
+                <span class="status-tag mock" data-translate="status_dev">в разработке</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== SCHEME ===== -->
+    <section class="container">
+        <div class="scheme-wrapper">
+            <svg viewBox="0 0 960 540" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" style="max-width: 960px; font-family: 'Inter', -apple-system, sans-serif; display: block;">
+                <defs>
+                    <linearGradient id="mem-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#334155" /><stop offset="100%" stop-color="#0f172a" />
+                    </linearGradient>
+                    <linearGradient id="gs-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#2563eb" /><stop offset="100%" stop-color="#7c3aed" />
+                    </linearGradient>
+                    <linearGradient id="comp-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#1e293b" /><stop offset="100%" stop-color="#0f172a" />
+                    </linearGradient>
+                    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+                        <feGaussianBlur stdDeviation="8" result="blur" />
+                        <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                    </filter>
+                    <marker id="arrow-chaos" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                        <path d="M 0 0 L 10 5 L 0 10 z" fill="#f87171" />
+                    </marker>
+                    <marker id="arrow-order" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                        <path d="M 0 0 L 10 5 L 0 10 z" fill="#22c55e" />
+                    </marker>
+                </defs>
+
+                <text x="480" y="45" text-anchor="middle" fill="#cbd5e1" font-size="24" font-weight="600" data-translate="hero_subtitle_svg_1">
+                    Sparse ускоритель для универсальных вычислителей
+                </text>
+
+                <g transform="translate(60, 155)">
+                    <rect width="180" height="230" rx="16" fill="url(#mem-grad)" stroke="#475569" stroke-width="2"/>
+                    <rect x="20" y="25" width="140" height="25" rx="6" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+                    <rect x="20" y="60" width="140" height="25" rx="6" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+                    <rect x="20" y="95" width="140" height="25" rx="6" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+                    <rect x="20" y="130" width="140" height="25" rx="6" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+                    <text x="90" y="195" text-anchor="middle" fill="#e2e8f0" font-size="18" font-weight="800">DRAM / HBM</text>
+                    <text x="90" y="218" text-anchor="middle" fill="#94a3b8" font-size="15" font-weight="500">Память</text>
+                </g>
+
+                <g transform="translate(380, 120)">
+                    <rect width="200" height="300" rx="20" fill="url(#gs-grad)" stroke="#60a5fa" stroke-width="3" filter="url(#glow)"/>
+                    <path d="M 25 70 L 175 70 M 25 105 L 175 105 M 25 140 L 175 140 M 25 175 L 175 175 M 25 210 L 175 210" stroke="#ffffff" stroke-opacity="0.2" stroke-width="2" stroke-dasharray="4 4"/>
+                    <circle cx="100" cy="150" r="40" fill="#ffffff" fill-opacity="0.1" />
+                    <text x="100" y="85" text-anchor="middle" fill="#ffffff" font-size="24" font-weight="900">GigaSparse</text>
+                    <text x="100" y="115" text-anchor="middle" fill="#bfdbfe" font-size="18" font-weight="700">IP Блок</text>
+                    <text x="100" y="150" text-anchor="middle" fill="#e2e8f0" font-size="16" font-weight="600">Sparse Filter</text>
+                    <text x="100" y="175" text-anchor="middle" fill="#e2e8f0" font-size="16" font-weight="600">Coalescer</text>
+                    <text x="100" y="200" text-anchor="middle" fill="#e2e8f0" font-size="16" font-weight="600">Power Gating</text>
+                </g>
+
+                <g transform="translate(720, 155)">
+                    <rect width="180" height="230" rx="16" fill="url(#comp-grad)" stroke="#475569" stroke-width="2"/>
+                    <g stroke="#334155" stroke-width="1">
+                        <line x1="25" y1="40" x2="155" y2="40"/><line x1="25" y1="75" x2="155" y2="75"/>
+                        <line x1="25" y1="110" x2="155" y2="110"/><line x1="25" y1="145" x2="155" y2="145"/>
+                        <line x1="65" y1="20" x2="65" y2="165"/><line x1="100" y1="20" x2="100" y2="165"/>
+                        <line x1="135" y1="20" x2="135" y2="165"/>
+                    </g>
+                    <text x="90" y="195" text-anchor="middle" fill="#e2e8f0" font-size="18" font-weight="800">Compute</text>
+                    <text x="90" y="218" text-anchor="middle" fill="#94a3b8" font-size="15" font-weight="500">GPU / NPU / Фотоника</text>
+                </g>
+
+                <g stroke="#f87171" stroke-width="3" fill="none" opacity="0.7">
+                    <path d="M 240 200 C 290 160, 330 240, 380 180" marker-end="url(#arrow-chaos)"/>
+                    <path d="M 240 240 C 290 290, 330 210, 380 270" marker-end="url(#arrow-chaos)"/>
+                    <path d="M 240 270 C 290 250, 330 310, 380 240" marker-end="url(#arrow-chaos)"/>
+                    <path d="M 240 180 C 290 200, 330 160, 380 220" marker-end="url(#arrow-chaos)"/>
+                </g>
+                <text x="310" y="320" text-anchor="middle" fill="#fca5a5" font-size="16" font-weight="700">Хаотичный доступ</text>
+
+                <g stroke="#22c55e" stroke-width="4" fill="none" opacity="0.9">
+                    <path d="M 580 200 L 710 200" marker-end="url(#arrow-order)"/>
+                    <path d="M 580 240 L 710 240" marker-end="url(#arrow-order)"/>
+                    <path d="M 580 280 L 710 280" marker-end="url(#arrow-order)"/>
+                </g>
+                <text x="645" y="320" text-anchor="middle" fill="#86efac" font-size="16" font-weight="700">Организованный поток</text>
+            </svg>
+        </div>
+    </section>
+
+    <!-- ===== FLOWS ===== -->
+    <section class="flows-section container" id="flows">
+        <div class="flows-grid">
+
+            <div>
+                <h2 class="section-heading" data-translate="flows_title">GigaSparse – стадии MVP:</h2>
+                <p class="section-subheading" data-translate="flows_subtitle">Прототипы и метрики (добавление по мере разработки):</p>
+            </div>
+            <div>
+                <h2 class="section-heading" data-translate="metrics_title">MVP Метрики (GigaSparse VS GPU, TPU):</h2>
+            </div>
+
+            <!-- Stage 1 -->
+            <a href="docs/memory-wall.html" class="flow-card inference">
+                <div class="glow"></div>
+                <div class="flow-title">
+                    <span data-translate="flow_stage1_title">Sparse.Memory wall</span>
+                    <span class="badge active" data-translate="badge_active">Доступен</span>
+                </div>
+                <p class="flow-desc" data-translate="flow_stage1_desc">
+                    Доказательство Memory wall при помощи трасс GPU на AI-нагрузках
+                </p>
+                <div class="flow-arrow" data-translate="flow_stage1_more">Подробнее →</div>
+            </a>
+
+            <!-- Stage 2 - ИКОНКА МОНИТОРА + бейдж ДОСТУПЕН -->
+            <a href="docs/memory-wall-metrics.html" class="flow-card training">
+                <div class="glow"></div>
+                <div class="flow-title">
+                    <span data-translate="flow_stage2_title">Sparse.Memory wall - МЕТРИКИ</span>
+                    <span class="badge active" data-translate="badge_active">Доступен</span>
+                </div>
+                <p class="flow-desc" data-translate="flow_stage2_desc">
+                    Дашборд ключевых Sparse-метрик на A100, H100, B200
+                </p>
+                <div class="flow-tags">
+                    <span class="flow-tag purple">A100</span>
+                    <span class="flow-tag purple">H100</span>
+                    <span class="flow-tag purple">B200</span>
+                </div>
+                <div class="flow-arrow purple-arrow" data-translate="flow_stage2_more">Подробнее →</div>
+            </a>
+
+            <!-- Stage 3 - БЕЗ ИКОНКИ МОНИТОРА -->
+            <a href="docs/co-simulator.html" class="flow-card hpc-interconnect">
+                <div class="glow"></div>
+                <div class="flow-title">
+                    <span data-translate="flow_stage3_title">Sparse.Co-Simulator</span>
+                    <span class="badge mock" data-translate="badge_dev">В разработке</span>
+                </div>
+                <p class="flow-desc" data-translate="flow_stage3_desc">
+                    Симулятор Sparse эффективности
+                </p>
+                <div class="flow-tags">
+                    <span class="flow-tag gold">C++ FSM</span>
+                    <span class="flow-tag gold">Memory Tracker</span>
+                    <span class="flow-tag gold">Ramulator</span>
+                    <span class="flow-tag gold">Verilator</span>
+                </div>
+                <div class="flow-arrow mock-arrow" data-translate="flow_stage3_more">Подробнее →</div>
+            </a>
+
+            <!-- Stage 4 - новая формулировка + жирная под-фраза + иконка монитора -->
+            <a href="docs/co-simulator-metrics.html" class="flow-card hpc-server">
+                <div class="glow"></div>
+                <div class="flow-title">
+                    <span data-translate="flow_stage4_title">Метрики GigaSparse VS GPU (Sparse – Dashboard)</span>
+                    <span class="badge mock" data-translate="badge_dev">В разработке</span>
+                </div>
+                <p class="flow-desc" data-translate="flow_stage4_desc_html">
+                    <strong>GigaSparse VS GPU</strong> - сравнение по массиву метрик
+                </p>
+                <div class="flow-tags">
+                    <span class="flow-tag pink">Sparse Dashboard</span>
+                </div>
+                <div class="flow-arrow pink-arrow" data-translate="flow_stage4_more">Подробнее →</div>
+            </a>
+        </div>
+    </section>
+
+    <!-- ===== CONTACTS ===== -->
+    <section class="container" id="contacts" style="padding: 56px 0 16px 0;">
+        <h2 class="section-heading" data-translate="contacts_title">Контакты</h2>
+        <p class="section-subheading" data-translate="contacts_subtitle">Свяжитесь с нами по вопросам технологии, лицензирования и партнёрства</p>
+
+        <div class="flows-grid" style="margin-top: 24px;">
+            <div class="flow-card">
+                <div class="flow-title" data-translate="contacts_tech_title">Технические вопросы</div>
+                <p class="flow-desc">
+                    <a href="mailto:tech@gigasparse.com" style="color:#60a5fa; text-decoration:none;">tech@gigasparse.com</a>
+                </p>
+            </div>
+            <div class="flow-card">
+                <div class="flow-title" data-translate="contacts_sales_title">Лицензирование</div>
+                <p class="flow-desc">
+                    <a href="mailto:sales@gigasparse.com" style="color:#60a5fa; text-decoration:none;">sales@gigasparse.com</a>
+                </p>
+            </div>
+            <div class="flow-card">
+                <div class="flow-title" data-translate="contacts_partners_title">Партнёрства</div>
+                <p class="flow-desc">
+                    <a href="mailto:partners@gigasparse.com" style="color:#60a5fa; text-decoration:none;">partners@gigasparse.com</a>
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== FOOTER (без «Карьера») ===== -->
+    <footer class="container footer">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <a href="index.html" class="logo" style="text-decoration:none;">
+                    <div class="logo-icon" style="width:32px;height:32px;font-size:14px;">G</div>
+                    <span class="logo-text" style="font-size:20px;">Giga<span>Sparse</span></span>
+                </a>
+                <p data-translate="footer_desc">GigaSparse - Fabless IP для AI ускорителей нового поколения.</p>
+            </div>
+            <div class="footer-col">
+                <h4 data-translate="footer_products">Продукты</h4>
+                <ul>
+                    <li><a href="examples/llm-attention.html" data-translate="footer_inference">GigaSparse для LLM Attention</a></li>
+                    <li><a href="examples/neuromorphic.html" style="color:#a78bfa;" data-translate="footer_training">GigaSparse для Нейроморфов</a></li>
+                    <li><a href="examples/edge-ai.html" style="color:#fbbf24;" data-translate="footer_hpc_interconnect">Ultra-Low Power for Edge AI</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4 data-translate="footer_resources">Ресурсы</h4>
+                <ul>
+                    <li><a href="docs/index.html" data-translate="footer_docs">Документация</a></li>
+                    <li><a href="examples/index.html" data-translate="footer_examples">Примеры</a></li>
+                    <li><a href="https://github.com/" target="_blank" rel="noopener">GitHub</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4 data-translate="footer_company">Компания</h4>
+                <ul>
+                    <li><a href="about.html" data-translate="footer_about">О нас</a></li>
+                    <li><a href="team.html" data-translate="footer_team">Команда</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <span>© 2026 GigaSparse. All rights reserved.</span>
+            <div class="footer-bottom-links">
+                <a href="#">Twitter</a>
+                <a href="#">LinkedIn</a>
+                <a href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="assets/js/common.js"></script>
+</body>
+</html>

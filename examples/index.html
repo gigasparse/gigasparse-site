@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Примеры использования - GigaSparse</title>
+    <meta name="description" content="Три сценария применения GigaSparse: LLM Attention, Нейроморфы, Ultra-Low Power Edge AI." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../assets/css/base.css" />
+</head>
+<body>
+
+    <div class="bg-grid"></div>
+    <div class="glow-orb"></div>
+    <div class="glow-orb"></div>
+
+    <!-- ===== NAVBAR ===== -->
+    <nav class="container">
+        <div class="navbar">
+            <a href="../index.html" class="logo">
+                <div class="logo-icon">G</div>
+                <span class="logo-text">Giga<span>Sparse</span></span>
+            </a>
+
+            <ul class="nav-links">
+                <li><a href="../index.html" data-translate="nav_home">Главная</a></li>
+                <li><a href="../docs/index.html" data-translate="nav_docs">Документация</a></li>
+                <li><a href="index.html" class="nav-cta" data-translate="nav_examples">Примеры</a></li>
+            </ul>
+
+            <div class="lang-switcher">
+                <button class="lang-btn active" data-lang="ru" onclick="switchLanguage('ru')">RU</button>
+                <button class="lang-btn" data-lang="en" onclick="switchLanguage('en')">EN</button>
+                <button class="lang-btn" data-lang="zh" onclick="switchLanguage('zh')">中文</button>
+            </div>
+
+            <button class="hamburger" onclick="toggleMobileMenu()" aria-label="Меню">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+
+        <div class="mobile-menu" id="mobileMenu">
+            <a href="../index.html" data-translate="nav_home">Главная</a>
+            <a href="../docs/index.html" data-translate="nav_docs">Документация</a>
+            <a href="index.html" style="color:#2563eb;font-weight:600;" data-translate="nav_examples">Примеры →</a>
+        </div>
+    </nav>
+
+    <!-- ===== HERO ===== -->
+    <section class="hero container">
+        <div class="hero-badge">
+            <span class="dot"></span>
+            <span data-translate="examples_badge">Примеры применения</span>
+        </div>
+        <h1 class="hero-title">
+            Giga<span class="highlight">Sparse</span> в деле
+        </h1>
+        <p class="hero-subtitle" data-translate="examples_subtitle">
+            Три сценария, где аппаратная оркестрация данных даёт значительный выигрыш
+        </p>
+    </section>
+
+    <!-- ===== CARDS ===== -->
+    <section class="container" style="padding: 40px 0 80px;">
+        <div class="flows-grid">
+
+            <a href="llm-attention.html" class="flow-card inference">
+                <div class="glow"></div>
+                <div class="flow-title">
+                    <span data-translate="example_llm_title">GigaSparse для LLM Attention</span>
+                </div>
+                <p class="flow-desc" data-translate="example_llm_desc">
+                    Снижение Memory Wall при обработке разреженного attention в трансформерах.
+                </p>
+                <div class="flow-tags">
+                    <span class="flow-tag highlight">Sparse Attention</span>
+                    <span class="flow-tag highlight">KV-cache</span>
+                    <span class="flow-tag highlight">LLM</span>
+                </div>
+                <div class="flow-arrow" data-translate="flow_view_more">Смотреть пример →</div>
+            </a>
+
+            <a href="neuromorphic.html" class="flow-card training">
+                <div class="glow"></div>
+                <div class="flow-title">
+                    <span data-translate="example_neuro_title">GigaSparse для Нейроморфов</span>
+                </div>
+                <p class="flow-desc" data-translate="example_neuro_desc">
+                    Событийная разреженность и энергоэффективная маршрутизация спайков.
+                </p>
+                <div class="flow-tags">
+                    <span class="flow-tag purple">Event-driven</span>
+                    <span class="flow-tag purple">Spiking NN</span>
+                    <span class="flow-tag purple">Low Power</span>
+                </div>
+                <div class="flow-arrow purple-arrow" data-translate="flow_view_more">Смотреть пример →</div>
+            </a>
+
+            <a href="edge-ai.html" class="flow-card hpc-interconnect">
+                <div class="glow"></div>
+                <div class="flow-title">
+                    <span data-translate="example_edge_title">Ultra-Low Power для Edge AI (дроны, роботы, Космос)</span>
+                </div>
+                <p class="flow-desc" data-translate="example_edge_desc">
+                    Оркестрация данных для edge-устройств с жёсткими лимитами по питанию.
+                </p>
+                <div class="flow-tags">
+                    <span class="flow-tag gold">Edge AI</span>
+                    <span class="flow-tag gold">Ultra-Low Power</span>
+                    <span class="flow-tag gold">IoT</span>
+                </div>
+                <div class="flow-arrow mock-arrow" data-translate="flow_view_more">Смотреть пример →</div>
+            </a>
+
+        </div>
+    </section>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="container footer">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <a href="../index.html" class="logo" style="text-decoration:none;">
+                    <div class="logo-icon" style="width:32px;height:32px;font-size:14px;">G</div>
+                    <span class="logo-text" style="font-size:20px;">Giga<span>Sparse</span></span>
+                </a>
+                <p data-translate="footer_desc">GigaSparse - Fabless IP для AI ускорителей нового поколения.</p>
+            </div>
+            <div class="footer-col">
+                <h4 data-translate="footer_products">Продукты</h4>
+                <ul>
+                    <li><a href="llm-attention.html" data-translate="footer_inference">GigaSparse для LLM Attention</a></li>
+                    <li><a href="neuromorphic.html" style="color:#a78bfa;" data-translate="footer_training">GigaSparse для Нейроморфов</a></li>
+                    <li><a href="edge-ai.html" style="color:#fbbf24;" data-translate="footer_hpc_interconnect">Ultra-Low Power for Edge AI</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4 data-translate="footer_resources">Ресурсы</h4>
+                <ul>
+                    <li><a href="../docs/index.html" data-translate="footer_docs">Документация</a></li>
+                    <li><a href="index.html" data-translate="footer_examples">Примеры</a></li>
+                    <li><a href="https://github.com/" target="_blank" rel="noopener">GitHub</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4 data-translate="footer_company">Компания</h4>
+                <ul>
+                    <li><a href="../about.html" data-translate="footer_about">О нас</a></li>
+                    <li><a href="../team.html" data-translate="footer_team">Команда</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© 2026 GigaSparse. All rights reserved.</span>
+            <div class="footer-bottom-links">
+                <a href="#">Twitter</a>
+                <a href="#">LinkedIn</a>
+                <a href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../assets/js/common.js"></script>
+</body>
+</html>

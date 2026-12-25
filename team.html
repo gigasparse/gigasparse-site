@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Команда - GigaSparse</title>
+    <meta name="description" content="Команда GigaSparse - инженеры, исследователи и архитекторы, создающие аппаратную оркестрацию данных для AI ускорителей нового поколения." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="assets/css/base.css" />
+</head>
+<body>
+
+    <div class="bg-grid"></div>
+    <div class="glow-orb"></div>
+    <div class="glow-orb"></div>
+
+    <!-- ===== NAVBAR ===== -->
+    <nav class="container">
+        <div class="navbar">
+            <a href="index.html" class="logo">
+                <div class="logo-icon">G</div>
+                <span class="logo-text">Giga<span>Sparse</span></span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="index.html#flows" data-translate="nav_flows">Стадии MVP</a></li>
+                <li><a href="about.html" data-translate="nav_ai">GigaSparse</a></li>
+                <li><a href="docs/index.html" data-translate="nav_docs">Документация</a></li>
+                <li><a href="index.html#contacts" data-translate="nav_contacts">Контакты</a></li>
+                <li><a href="examples/index.html" class="nav-cta" data-translate="nav_examples">Примеры</a></li>
+            </ul>
+            <div class="lang-switcher">
+                <button class="lang-btn active" data-lang="ru" onclick="switchLanguage('ru')">RU</button>
+                <button class="lang-btn" data-lang="en" onclick="switchLanguage('en')">EN</button>
+                <button class="lang-btn" data-lang="zh" onclick="switchLanguage('zh')">中文</button>
+            </div>
+            <button class="hamburger" onclick="toggleMobileMenu()" aria-label="Меню">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+        <div class="mobile-menu" id="mobileMenu">
+            <a href="index.html#flows" data-translate="nav_flows">Стадии MVP</a>
+            <a href="about.html" data-translate="nav_ai">GigaSparse</a>
+            <a href="docs/index.html" data-translate="nav_docs">Документация</a>
+            <a href="index.html#contacts" data-translate="nav_contacts">Контакты</a>
+            <a href="examples/index.html" style="color:#2563eb;font-weight:600;" data-translate="nav_examples">Примеры →</a>
+        </div>
+    </nav>
+
+    <!-- ===== BREADCRUMBS ===== -->
+    <div class="container" style="font-size:13px; color:#64748b; padding-top: 12px;">
+        <a href="index.html" style="color:#64748b; text-decoration:none;" data-translate="breadcrumb_home">Главная</a> /
+        <span style="color:#e5e7eb;">Команда</span>
+    </div>
+
+    <!-- ===== HERO ===== -->
+    <section class="hero container" style="padding-top: 20px;">
+        <div class="hero-badge">
+            <span class="dot"></span>
+            <span data-translate="team_badge">Команда</span>
+        </div>
+        <h1 class="hero-title" style="font-size: clamp(32px, 5vw, 56px);">
+            <span data-translate="team_title">Команда</span>
+        </h1>
+        <p class="hero-subtitle" style="max-width: 820px;" data-translate="team_lead">
+            Инженеры, исследователи и архитекторы, создающие аппаратную оркестрацию данных для AI ускорителей нового поколения.
+        </p>
+    </section>
+
+    <!-- ===== 1. КОМАНДА ===== -->
+    <section class="section container" id="team">
+        <h2 class="section-title"><span class="num">1</span> <span data-translate="team_s1_title">Кто мы</span></h2>
+        <p class="section-subtitle" data-translate="team_s1_subtitle">
+            Команда GigaSparse объединяет специалистов по архитектуре вычислителей, памяти и системам на кристалле.
+        </p>
+
+        <div class="card-grid">
+            <div class="card">
+                <h3 data-translate="team_role1_title">Архитектура вычислителей</h3>
+                <p data-translate="team_role1_body">
+                    Проектирование IP-блоков, конечных автоматов и конвейеров обработки данных. Опыт работы с GPU, NPU и нейроморфными архитектурами.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="team_role2_title">Память и подсистемы ввода-вывода</h3>
+                <p data-translate="team_role2_body">
+                    Моделирование памяти, кэш-иерархий, банков памяти и очередей запросов. Работа с DRAM, HBM, L2 и L1.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="team_role3_title">Симуляция и верификация</h3>
+                <p data-translate="team_role3_body">
+                    Co-simulator, cycle-accurate модели, сравнение с GPU-профилями. Воспроизводимые метрики и доказательная база.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="team_role4_title">Интеграция и FPGA</h3>
+                <p data-translate="team_role4_body">
+                    Перенос модели на FPGA, измерение реальной частоты, пропускной способности и энергопотребления. Подготовка к интеграции в кремний.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== 2. ОПЫТ КОМАНДЫ ===== -->
+    <section class="section container" id="experience">
+        <h2 class="section-title"><span class="num">2</span> <span data-translate="team_s2_title">Опыт команды</span></h2>
+        <p class="section-subtitle" data-translate="team_s2_subtitle">
+            Коротко о том, откуда мы пришли.
+        </p>
+
+        <div class="card-grid">
+            <div class="card">
+                <h3 data-translate="team_exp1_title">STMicroelectronics (EU, Singapore)</h3>
+                <p data-translate="team_exp1_body">
+                    Ex-STMicroelectronics. Embedded-процессоры и SoC.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="team_exp2_title">Сбер</h3>
+                <p data-translate="team_exp2_body">
+                    Ex-Сбер. Sparse Attention в GigaChat.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="team_exp3_title">Embedded Silicon Devices (Singapore)</h3>
+                <p data-translate="team_exp3_body">
+                    VLIW design. HiPEAC member.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== НАВИГАЦИЯ ===== -->
+    <section class="container" style="padding: 24px 0 80px;">
+        <div style="display:flex; gap:16px; flex-wrap:wrap;">
+            <a href="about.html" class="btn-secondary" data-translate="team_back_about">← О нас</a>
+            <a href="index.html" class="btn-primary" data-translate="team_next_home">На главную →</a>
+        </div>
+    </section>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="container footer">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <a href="index.html" class="logo" style="text-decoration:none;">
+                    <div class="logo-icon" style="width:32px;height:32px;font-size:14px;">G</div>
+                    <span class="logo-text" style="font-size:20px;">Giga<span>Sparse</span></span>
+                </a>
+                <p data-translate="footer_desc">GigaSparse - Fabless IP для AI ускорителей нового поколения.</p>
+            </div>
+            <div class="footer-col">
+                <h4 data-translate="footer_products">Продукты</h4>
+                <ul>
+                    <li><a href="examples/llm-attention.html" data-translate="footer_inference">GigaSparse для LLM Attention</a></li>
+                    <li><a href="examples/neuromorphic.html" style="color:#a78bfa;" data-translate="footer_training">GigaSparse для Нейроморфов</a></li>
+                    <li><a href="examples/edge-ai.html" style="color:#fbbf24;" data-translate="footer_hpc_interconnect">Ultra-Low Power for Edge AI</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4 data-translate="footer_resources">Ресурсы</h4>
+                <ul>
+                    <li><a href="docs/index.html" data-translate="footer_docs">Документация</a></li>
+                    <li><a href="examples/index.html" data-translate="footer_examples">Примеры</a></li>
+                    <li><a href="https://github.com/" target="_blank" rel="noopener">GitHub</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4 data-translate="footer_company">Компания</h4>
+                <ul>
+                    <li><a href="about.html" data-translate="footer_about">О нас</a></li>
+                    <li><a href="team.html" data-translate="footer_team">Команда</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© 2026 GigaSparse. All rights reserved.</span>
+            <div class="footer-bottom-links">
+                <a href="#">Twitter</a>
+                <a href="#">LinkedIn</a>
+                <a href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="assets/js/common.js"></script>
+</body>
+</html>

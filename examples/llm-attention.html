@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GigaSparse для LLM Attention - Примеры</title>
+    <meta name="description" content="GigaSparse - аппаратный предпроцессор для разреженного attention в больших языковых моделях. Снижает Memory Wall: собирает данные по списку индексов, сортирует запросы, фильтрует по маске. Любое число голов внимания, сохранение качества модели." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../assets/css/base.css" />
+</head>
+<body>
+
+    <div class="bg-grid"></div>
+    <div class="glow-orb"></div>
+    <div class="glow-orb"></div>
+
+    <!-- ===== NAVBAR ===== -->
+    <nav class="container">
+        <div class="navbar">
+            <a href="../index.html" class="logo">
+                <div class="logo-icon">G</div>
+                <span class="logo-text">Giga<span>Sparse</span></span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="../index.html" data-translate="nav_home">Главная</a></li>
+                <li><a href="index.html" data-translate="nav_examples_back">← Все примеры</a></li>
+                <li><a href="../docs/index.html" data-translate="nav_docs">Документация</a></li>
+            </ul>
+            <div class="lang-switcher">
+                <button class="lang-btn active" data-lang="ru" onclick="switchLanguage('ru')">RU</button>
+                <button class="lang-btn" data-lang="en" onclick="switchLanguage('en')">EN</button>
+                <button class="lang-btn" data-lang="zh" onclick="switchLanguage('zh')">中文</button>
+            </div>
+            <button class="hamburger" onclick="toggleMobileMenu()" aria-label="Меню">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+        <div class="mobile-menu" id="mobileMenu">
+            <a href="../index.html" data-translate="nav_home">Главная</a>
+            <a href="index.html" data-translate="nav_examples_back">← Все примеры</a>
+            <a href="../docs/index.html" data-translate="nav_docs">Документация</a>
+        </div>
+    </nav>
+
+    <!-- ===== HERO + ONE-LINER + ЛИД ===== -->
+    <section class="hero container" style="padding-top: 40px;">
+        <div class="hero-badge">
+            <span class="dot"></span>
+            <span data-translate="llm_badge">Пример · LLM Attention</span>
+        </div>
+        <h1 class="hero-title" style="font-size: clamp(32px, 6vw, 56px);">
+            GigaSparse для <span class="highlight">LLM Attention</span>
+        </h1>
+
+        <!-- One-liner для инвестора -->
+        <div style="max-width: 860px; margin: 0 auto 32px; padding: 24px 28px; background: linear-gradient(135deg, rgba(37,99,235,0.08), rgba(124,58,237,0.05)); border: 1px solid rgba(37,99,235,0.25); border-radius: 18px; text-align: left;">
+            <p style="font-size: clamp(18px, 2vw, 22px); font-weight: 600; color: #e5e7eb; line-height: 1.5; margin: 0;" data-translate="llm_one_liner">
+                GigaSparse преобразует разреженный доступ к памяти в упорядоченный поток данных. Attention-слои больших языковых моделей уже не простаивают в ожидании данных, а вычислительные блоки загружаются работой. LLM модель сохраняет свою архитектуру и качество для полноценных вычислений алгоритма Sparse Attention. Эти результаты предстоит подтвердить на FPGA-измерениях.
+            </p>
+        </div>
+
+        <p class="hero-subtitle" style="max-width: 860px; text-align: left; margin: 0 auto 24px;" data-translate="llm_lead_what">
+            Большие языковые модели быстро растут: контексты в сотни тысяч и миллионы токенов уже не редкость. Стандартное внимание имеет квадратичную сложность, поэтому на длинных контекстах применяют Sparse Attention - механизм, который вычисляет внимание только для выбранных токенов (Top-K). Модель выбирает эти токены по своим внутренним критериям релевантности. Проблема в том, что выбранные токены разбросаны по памяти, и современные GPU тратят больше времени на их сбор, чем на сами вычисления.
+        </p>
+
+        <p class="hero-subtitle" style="max-width: 860px; text-align: left; margin: 0 auto 24px; font-size: clamp(16px, 1.6vw, 19px); color: #94a3b8;" data-translate="llm_lead_problem">
+            Это проявление Memory Wall: разницы между скоростью вычислений и скоростью передачи данных из памяти. На разреженных паттернах доступа эта разница только усиливается: вместо крупных последовательных транзакций вычислитель получает множество мелких чтений по случайным адресам. Шина памяти используется на малую долю своей пропускной способности, а вычислительные ядра простаивают.
+        </p>
+
+        <p class="hero-subtitle" style="max-width: 860px; text-align: left; margin: 0 auto 24px; font-size: clamp(16px, 1.6vw, 19px); color: #cbd5e1;" data-translate="llm_lead_solution">
+            GigaSparse - аппаратный предпроцессор (fabless IP ядро) между памятью и вычислителем. Он собирает данные по списку индексов, сортирует запросы, объединяет соседние обращения в крупные транзакции и фильтрует нерелевантные элементы до записи в буфер. Вычислитель получает подготовленный поток данных, а не набор случайных операций чтения.
+        </p>
+    </section>
+
+    <!-- ===== 1. ПРОБЛЕМА ===== -->
+    <section class="section container" id="problem">
+        <h2 class="section-title"><span class="num">1</span> <span data-translate="llm_problem_title">Где именно возникает Memory Wall в LLM</span></h2>
+        <p class="section-subtitle" data-translate="llm_problem_subtitle">
+            Memory Wall проявляется в трёх разных сценариях работы LLM, и в каждом - по-своему.
+        </p>
+
+        <div class="card-grid">
+            <div class="card" style="border-left: 3px solid #f87171;">
+                <h3 data-translate="llm_prefill_title">Prefill: обработка длинных контекстов</h3>
+                <p data-translate="llm_prefill_body">
+                    На входе модель получает весь контекст. Стандартное внимание имеет квадратичную сложность, поэтому на длинных контекстах применяют Sparse Attention - механизм, который вычисляет внимание только для выбранных токенов. Проблема в том, что выбранные токены разбросаны по памяти. GPU выполняет множество мелких чтений по случайным адресам, утилизация шины падает, и разреженное внимание работает медленнее плотного.
+                </p>
+            </div>
+            <div class="card" style="border-left: 3px solid #60a5fa;">
+                <h3 data-translate="llm_decode_title">Decode: генерация токенов и MoE</h3>
+                <p data-translate="llm_decode_body">
+                    На каждом шаге генерации нужно загрузить веса модели. В архитектурах с mixture-of-experts (MoE) загружаются веса только выбранных экспертов - но они хранятся в произвольных областях памяти. Вычислители простаивают в ожидании данных из HBM. Чем больше модель, тем острее эта проблема.
+                </p>
+            </div>
+            <div class="card" style="border-left: 3px solid #fbbf24;">
+                <h3 data-translate="llm_arch_title">Архитектурные вариации</h3>
+                <p data-translate="llm_arch_body">
+                    На стандартных GPU Sparse Attention часто требует смены архитектуры внимания: например, перехода от multi-head к multi-query, чтобы сократить число независимых случайных обращений к памяти. Это уменьшает нагрузку на память, но ограничивает способность модели улавливать сложные зависимости и может потребовать увеличения числа параметров для сохранения качества. GigaSparse снимает необходимость таких компромиссов: аппаратный сбор данных работает с любым числом голов внимания.
+                </p>
+            </div>
+        </div>
+
+        <div class="mw-callout mw-callout-definition" style="margin-top:24px;">
+            <strong data-translate="llm_problem_note_title">Ограничение программных подходов.</strong>
+            <span data-translate="llm_problem_note_body">
+                Программные оптимизации внимания (FlashAttention и его варианты) дают ускорение, но не устраняют саму суть проблемы. Современные GPU оптимизированы для плотных матричных умножений. В них нет аппаратной поддержки для сбора данных по произвольным индексам, фильтрации по маске на лету и группировки случайных запросов в крупные транзакции. Эти операции выполняются программно - с накладными расходами.
+            </span>
+        </div>
+    </section>
+
+    <!-- ===== 2. ЧТО ДЕЛАЕТ GIGASPARSE ===== -->
+    <section class="section container" id="solution">
+        <h2 class="section-title"><span class="num">2</span> <span data-translate="llm_solution_title">Что делает GigaSparse</span></h2>
+        <p class="section-subtitle" data-translate="llm_solution_subtitle">
+            GigaSparse - аппаратный предпроцессор, который преобразует разреженный доступ к памяти в упорядоченный поток. Он работает в три этапа.
+        </p>
+
+        <div class="card-grid">
+            <div class="card">
+                <h3 data-translate="llm_mech1_title">1. Сбор данных по списку индексов</h3>
+                <p data-translate="llm_mech1_body">
+                    GigaSparse читает из памяти список адресов нужных данных, а не сами данные. Затем собирает данные именно по этим адресам - конвейерно и предсказуемо. Вычислитель получает уже готовый набор элементов, а не список координат.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="llm_mech2_title">2. Сортировка запросов</h3>
+                <p data-translate="llm_mech2_body">
+                    Случайные адреса сортируются и группируются: запросы к соседним адресам объединяются в крупные транзакции. Вместо десятков мелких чтений вычислитель получает несколько крупных пакетов. Утилизация шины памяти растёт.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="llm_mech3_title">3. Фильтрация по маске</h3>
+                <p data-translate="llm_mech3_body">
+                    Аппаратный фильтр блокирует запись нерелевантных элементов в буфер ещё до обращения к памяти. В локальную SRAM попадают только нужные данные. Вычислитель получает плотный тензор, а не разреженный с пропусками.
+                </p>
+            </div>
+        </div>
+
+        <div class="mw-callout mw-callout-example" style="margin-top:24px;">
+            <strong data-translate="llm_solution_conclusion_title">Вывод.</strong>
+            <span data-translate="llm_solution_conclusion_body">
+                Вычислитель получает непрерывные, компактные данные и работает с высокой загрузкой, даже не зная, что исходные данные были разреженными. Задача, ограниченная памятью (memory-bound), становится задачей, ограниченной вычислениями (compute-bound): время уходит на вычисления, а не на ожидание данных из памяти.
+            </span>
+        </div>
+    </section>
+
+    <!-- ===== 3. ПРЕИМУЩЕСТВА ===== -->
+    <section class="section container" id="advantages">
+        <h2 class="section-title"><span class="num">3</span> <span data-translate="llm_adv_title">Что GigaSparse даёт по сравнению со стандартным подходом</span></h2>
+        <p class="section-subtitle" data-translate="llm_adv_subtitle">
+            Пять преимуществ, которые важны при внедрении Sparse Attention в большие языковые модели. Каждое достигается за счёт конкретного механизма <strong>GigaSparse</strong>.
+        </p>
+
+        <div class="card-grid">
+            <div class="card">
+                <h3 data-translate="llm_adv1_title">Любое число голов внимания</h3>
+                <p data-translate="llm_adv1_body">
+                    Стандартные GPU вынуждают сокращать число голов внимания, чтобы уменьшить число независимых случайных обращений к памяти. GigaSparse собирает данные по списку индексов независимо от числа голов: аппаратный сборщик объединяет запросы от всех голов в один упорядоченный поток. Ограничение на архитектуру внимания снимается.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="llm_adv2_title">Сохранение качества модели</h3>
+                <p data-translate="llm_adv2_body">
+                    Когда число голов сокращают ради памяти, модели требуется больше параметров для сохранения метрик качества. GigaSparse не требует менять архитектуру внимания, поэтому модель сохраняет свои параметры и качество без архитектурных компромиссов.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="llm_adv3_title">Детерминированная задержка</h3>
+                <p data-translate="llm_adv3_body">
+                    GigaSparse - конечный автомат с фиксированным временем доставки. Время сбора данных предсказуемо, а не зависит от динамического планировщика. Это важно для интерактивных систем и сервисов с гарантированным временем отклика (серьезных продакшен систем).
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="llm_adv4_title">Энергоэффективность</h3>
+                <p data-translate="llm_adv4_body">
+                    На стандартных GPU значительная часть энергии уходит на перемещение данных между чипом и внешней памятью, а не на вычисления. GigaSparse сокращает число транзакций и объём перемещаемых данных: энергия тратится на вычисления.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="llm_adv5_title">Универсальность механизма</h3>
+                <p data-translate="llm_adv5_body">
+                    Один и тот же аппаратный сбор данных по списку индексов работает и для Sparse Attention, и для MoE routing, и для retrieval-задач, и для разреженных линейных слоёв. Не нужно строить отдельное решение под каждый тип разреженности.
+                </p>
+            </div>
+        </div>
+
+        <div class="mw-callout mw-callout-example" style="margin-top:24px;">
+            <strong data-translate="llm_adv_conclusion_title">Вывод.</strong>
+            <span data-translate="llm_adv_conclusion_body">
+                Подход GigaSparse не требует менять модель, сокращать число голов или увеличивать число параметров. GigaSparse снимает инфраструктурное ограничение доставки данных, оставляя архитектуру модели и алгоритм внимания без изменений. Это снижает стоимость внедрения Sparse Attention и убирает архитектурные компромиссы, на которые приходится идти на стандартных GPU.
+            </span>
+        </div>
+    </section>
+
+    <!-- ===== 4. СХЕМА ===== -->
+    <section class="section container" id="scheme">
+        <h2 class="section-title"><span class="num">4</span> <span data-translate="llm_scheme_title">Как это выглядит на практике</span></h2>
+        <p class="section-subtitle" data-translate="llm_scheme_subtitle">
+            Хаотичный поток запросов к памяти проходит через GigaSparse и превращается в упорядоченный поток, готовый для вычислителя.
+        </p>
+
+        <div class="scheme-wrapper" style="margin-bottom: 40px;">
+            <svg viewBox="0 0 960 320" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" style="max-width: 960px; font-family: 'Inter', sans-serif; display: block;">
+                <defs>
+                    <linearGradient id="ex-llm-mem" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#334155" /><stop offset="100%" stop-color="#0f172a" />
+                    </linearGradient>
+                    <linearGradient id="ex-llm-gs" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#2563eb" /><stop offset="100%" stop-color="#7c3aed" />
+                    </linearGradient>
+                    <linearGradient id="ex-llm-comp" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#1e293b" /><stop offset="100%" stop-color="#0f172a" />
+                    </linearGradient>
+                    <marker id="ex-arrow-red" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                        <path d="M 0 0 L 10 5 L 0 10 z" fill="#f87171" />
+                    </marker>
+                    <marker id="ex-arrow-green" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                        <path d="M 0 0 L 10 5 L 0 10 z" fill="#22c55e" />
+                    </marker>
+                </defs>
+                <g transform="translate(60, 60)">
+                    <rect width="180" height="180" rx="16" fill="url(#ex-llm-mem)" stroke="#475569" stroke-width="2"/>
+                    <text x="90" y="90" text-anchor="middle" fill="#e2e8f0" font-size="18" font-weight="800">DRAM / HBM</text>
+                    <text x="90" y="115" text-anchor="middle" fill="#94a3b8" font-size="14">KV-cache</text>
+                </g>
+                <g transform="translate(380, 40)">
+                    <rect width="200" height="220" rx="20" fill="url(#ex-llm-gs)" stroke="#60a5fa" stroke-width="3"/>
+                    <text x="100" y="60" text-anchor="middle" fill="#ffffff" font-size="22" font-weight="900">GigaSparse</text>
+                    <text x="100" y="90" text-anchor="middle" fill="#bfdbfe" font-size="15" font-weight="700">IP Блок</text>
+                    <text x="100" y="130" text-anchor="middle" fill="#e2e8f0" font-size="15">Сбор по индексам</text>
+                    <text x="100" y="155" text-anchor="middle" fill="#e2e8f0" font-size="15">Сортировка запросов</text>
+                    <text x="100" y="180" text-anchor="middle" fill="#e2e8f0" font-size="15">Фильтрация по маске</text>
+                </g>
+                <g transform="translate(720, 60)">
+                    <rect width="180" height="180" rx="16" fill="url(#ex-llm-comp)" stroke="#475569" stroke-width="2"/>
+                    <text x="90" y="90" text-anchor="middle" fill="#e2e8f0" font-size="18" font-weight="800">Compute</text>
+                    <text x="90" y="115" text-anchor="middle" fill="#94a3b8" font-size="14">GPU / NPU</text>
+                </g>
+                <g stroke="#f87171" stroke-width="3" fill="none" opacity="0.7">
+                    <path d="M 240 120 C 290 90, 330 150, 380 110" marker-end="url(#ex-arrow-red)"/>
+                    <path d="M 240 150 C 290 190, 330 130, 380 170" marker-end="url(#ex-arrow-red)"/>
+                    <path d="M 240 180 C 290 160, 330 210, 380 150" marker-end="url(#ex-arrow-red)"/>
+                </g>
+                <text x="310" y="230" text-anchor="middle" fill="#fca5a5" font-size="14" font-weight="700">Хаотичный доступ</text>
+                <g stroke="#22c55e" stroke-width="4" fill="none" opacity="0.9">
+                    <path d="M 580 110 L 710 110" marker-end="url(#ex-arrow-green)"/>
+                    <path d="M 580 150 L 710 150" marker-end="url(#ex-arrow-green)"/>
+                    <path d="M 580 190 L 710 190" marker-end="url(#ex-arrow-green)"/>
+                </g>
+                <text x="645" y="230" text-anchor="middle" fill="#86efac" font-size="14" font-weight="700">Упорядоченный поток</text>
+            </svg>
+        </div>
+
+        <div class="mw-callout mw-callout-example">
+            <strong data-translate="llm_scheme_conclusion_title">Вывод.</strong>
+            <span data-translate="llm_scheme_conclusion_body">
+                Слева - множество мелких чтений по случайным адресам: именно так сейчас выглядит работа с разреженным attention на GPU. Справа - несколько крупных транзакций, которые вычислитель может обрабатывать с высокой загрузкой. GigaSparse выполняет эту трансформацию на уровне железа, до того как данные попадут в вычислитель.
+            </span>
+        </div>
+    </section>
+
+    <!-- ===== 5. СЦЕНАРИИ ===== -->
+    <section class="section container" id="scenarios">
+        <h2 class="section-title"><span class="num">5</span> <span data-translate="llm_scen_title">Сценарии, где GigaSparse даёт наибольший выигрыш</span></h2>
+        <p class="section-subtitle" data-translate="llm_scen_subtitle">
+            GigaSparse не заменяет универсальные GPU во всех задачах. Но есть сценарии, где разреженность и нерегулярный доступ к памяти доминируют, и там выигрыш наибольший.
+        </p>
+
+        <div class="card-grid">
+            <div class="card">
+                <h3 data-translate="llm_scen1_title">Генерация токенов (decode)</h3>
+                <p data-translate="llm_scen1_body">
+                    На каждом шаге генерации нужно загрузить веса модели. Это задача, ограниченная памятью (memory-bound): вычислитель простаивает в ожидании данных. GigaSparse сокращает число транзакций и объём перемещаемых данных, и вычислитель загружается работой.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="llm_scen2_title">Малый batch size</h3>
+                <p data-translate="llm_scen2_body">
+                    При генерации одного пользователя batch size равен единице. Универсальные GPU в этом режиме загружены слабо. GigaSparse работает с данными независимо от размера batch: выигрыш проявляется и при batch size = 1.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="llm_scen3_title">Длинные контексты</h3>
+                <p data-translate="llm_scen3_body">
+                    Чем длиннее контекст, тем больше доля разреженного доступа и тем острее Memory Wall. GigaSparse даёт наибольший выигрыш на длинных контекстах - там, где стандартные GPU упираются в пропускную способность памяти.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="llm_scen4_title">MoE-модели</h3>
+                <p data-translate="llm_scen4_body">
+                    В mixture-of-experts моделях на каждом шаге загружаются веса только выбранных экспертов, и они хранятся в произвольных областях памяти. GigaSparse собирает данные по списку индексов, и выбор экспертов перестаёт быть узким местом.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="llm_scen5_title">Интерактивные системы</h3>
+                <p data-translate="llm_scen5_body">
+                    Для чат-ботов и интерактивных ассистентов важна предсказуемая задержка. GigaSparse - конечный автомат с фиксированным временем доставки, что даёт стабильное время отклика: 95-й и 99-й процентили задержки остаются в узком диапазоне.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="llm_scen6_title">Сверхбольшие модели</h3>
+                <p data-translate="llm_scen6_body">
+                    Чем больше модель, тем больше данных нужно перемещать на каждом шаге. На сверхбольших моделях универсальные GPU упираются в объём памяти. GigaSparse сокращает объём перемещаемых данных и снимает это ограничение.
+                </p>
+            </div>
+        </div>
+
+        <div class="mw-callout mw-callout-example" style="margin-top:24px;">
+            <strong data-translate="llm_scen_conclusion_title">Вывод.</strong>
+            <span data-translate="llm_scen_conclusion_body">
+                Это быстрорастущая часть рынка LLM-инференса. Длинные контексты, MoE-модели, интерактивные системы и сверхбольшие модели - тренды, которые усиливаются с каждым поколением моделей. GigaSparse нацелен именно на них.
+            </span>
+        </div>
+    </section>
+
+    <!-- ===== 6. ОЖИДАЕМЫЕ ЭФФЕКТЫ ===== -->
+    <section class="section container" id="effects">
+        <h2 class="section-title"><span class="num">6</span> <span data-translate="llm_effects_title">Планируемые результаты</span></h2>
+        <p class="section-subtitle" data-translate="llm_effects_subtitle">
+            Всё, что описано ниже - ожидаемые результаты, подлежащие подтверждению на FPGA. Конкретные значения не приводятся до совместного бенчмарка: они зависят от профиля разреженности, модели и конфигурации памяти.
+        </p>
+
+        <div class="card-grid">
+            <div class="card">
+                <h3 data-translate="llm_eff1_title">Рост утилизации шины памяти</h3>
+                <p data-translate="llm_eff1_body">
+                    На разреженных паттернах доступа шина памяти используется на малую долю своей пропускной способности. GigaSparse объединяет мелкие запросы в крупные транзакции, и утилизация растёт.
+                </p>
+                <p style="margin-top:10px; font-size:13px; color:#64748b;" data-translate="llm_eff1_check">
+                    <strong>Чем проверяем:</strong> утилизация шины памяти, число транзакций, средний размер транзакции.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="llm_eff2_title">Рост загрузки вычислителей</h3>
+                <p data-translate="llm_eff2_body">
+                    Вычислитель получает подготовленный поток данных и не простаивает в ожидании. Время уходит на вычисления, а не на перемещение данных.
+                </p>
+                <p style="margin-top:10px; font-size:13px; color:#64748b;" data-translate="llm_eff2_check">
+                    <strong>Чем проверяем:</strong> загрузка вычислительных блоков, доля времени ожидания памяти.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="llm_eff3_title">Снижение энергозатрат на операцию</h3>
+                <p data-translate="llm_eff3_body">
+                    Значительная часть энергии GPU уходит на перемещение данных между чипом и внешней памятью. Сокращение числа транзакций снижает и энергозатраты.
+                </p>
+                <p style="margin-top:10px; font-size:13px; color:#64748b;" data-translate="llm_eff3_check">
+                    <strong>Чем проверяем:</strong> энергия на операцию, энергия на токен.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="llm_eff4_title">Предсказуемость задержки</h3>
+                <p data-translate="llm_eff4_body">
+                    GigaSparse - конечный автомат с детерминированным поведением. Время доставки данных предсказуемо, что важно для real-time сценариев.
+                </p>
+                <p style="margin-top:10px; font-size:13px; color:#64748b;" data-translate="llm_eff4_check">
+                    <strong>Чем проверяем:</strong> распределение задержки - 50-й, 95-й и 99-й процентили - и разброс между прогонами.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="llm_eff5_title">Снятие архитектурных ограничений</h3>
+                <p data-translate="llm_eff5_body">
+                    Стандартные GPU накладывают ограничения на архитектуру внимания при работе с разреженностью. GigaSparse снимает эти ограничения: число голов, размер KV-cache и архитектура модели остаются такими, какими их задумал разработчик.
+                </p>
+                <p style="margin-top:10px; font-size:13px; color:#64748b;" data-translate="llm_eff5_check">
+                    <strong>Чем проверяем:</strong> сохранение метрик качества модели при переходе на Sparse Attention с GigaSparse и без него.
+                </p>
+            </div>
+        </div>
+
+        <div class="mw-callout mw-callout-honest" style="margin-top:20px;">
+            <strong data-translate="llm_effects_note_title">Почему без конкретных цифр.</strong>
+            <span data-translate="llm_effects_note_body">
+                Конкретные цифры ускорения и энергоэффективности зависят от профиля разреженности, модели и конфигурации памяти. Мы не приводим их до совместного FPGA-бенчмарка. Полная методика измерений описана в whitepaper, по запросу.
+            </span>
+        </div>
+    </section>
+
+    <!-- ===== 7. ГРАНИЦА ОТВЕТСТВЕННОСТИ ===== -->
+    <section class="section container" id="boundary">
+        <h2 class="section-title"><span class="num">7</span> <span data-translate="llm_boundary_title">Что GigaSparse не делает</span></h2>
+        <p class="section-subtitle" data-translate="llm_boundary_subtitle">
+            Здесь перечислено, что остаётся на стороне вычислителя и что не входит в IP-блок GigaSparse.
+        </p>
+
+        <div class="card-grid">
+            <div class="card">
+                <h3 data-translate="llm_boundary_not_compute_title">Не заменяет вычислитель</h3>
+                <p data-translate="llm_boundary_not_compute_body">
+                    GigaSparse не выполняет матричные умножения и не заменяет GPU или NPU. Это предпроцессор: он готовит данные для вычислений, а сами вычисления ложатся на ядра вычислителя.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="llm_boundary_not_algorithm_title">Не меняет алгоритм attention</h3>
+                <p data-translate="llm_boundary_not_algorithm_body">
+                    GigaSparse работает с уже выбранными индексами. Как именно модель выбирает токены - Top-K, маска, блоки - это решение алгоритма. GigaSparse принимает список индексов и обеспечивает эффективный сбор данных по нему.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="llm_boundary_not_dense_title">Не даёт выигрыша на плотных операциях</h3>
+                <p data-translate="llm_boundary_not_dense_body">
+                    Если паттерн доступа регулярный (плотные матричные умножения, потоковые чтения), GigaSparse не даёт выигрыша: там нет разреженности, которую можно оптимизировать. Целевой сценарий - динамическая разреженность: Sparse Attention, MoE routing, сбор по произвольным индексам.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="llm_boundary_not_model_title">Не заменяет модель</h3>
+                <p data-translate="llm_boundary_not_model_body">
+                    GigaSparse не обучает модели и не меняет их качество. GigaSparse снимает инфраструктурную проблему доставки данных, оставляя алгоритм и модель без изменений.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="llm_boundary_not_kv_title">Не заменяет KV-cache</h3>
+                <p data-translate="llm_boundary_not_kv_body">
+                    GigaSparse не хранит KV-cache и не заменяет его. KV-cache остаётся в памяти, как и было задумано архитектурой модели. GigaSparse ускоряет сбор данных из KV-cache по списку индексов, а не саму память.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="llm_boundary_not_training_title">Нацелен на инференс, а не на обучение</h3>
+                <p data-translate="llm_boundary_not_training_body">
+                    GigaSparse оптимизирует доставку данных на этапе инференса. Обучение моделей - отдельная задача с другими паттернами доступа. GigaSparse не ускоряет обучение.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== 8. КУДА ДАЛЬШЕ ===== -->
+    <section class="section container" id="next">
+        <h2 class="section-title"><span class="num">8</span> <span data-translate="llm_next_title">Куда дальше</span></h2>
+        <p class="section-subtitle" data-translate="llm_next_subtitle">
+            Технические определения метрик, методология и полный whitepaper.
+        </p>
+
+        <div class="card-grid">
+            <div class="card">
+                <h3 data-translate="llm_next_mw_title">Sparse.Memory Wall</h3>
+                <p data-translate="llm_next_mw_body">
+                    Что такое Memory Wall и как GigaSparse его устраняет - на уровне концепции.
+                </p>
+                <a href="../docs/memory-wall.html" class="flow-arrow" data-translate="llm_next_mw_link">Перейти →</a>
+            </div>
+            <div class="card">
+                <h3 data-translate="llm_next_csm_title">Метрики GigaSparse</h3>
+                <p data-translate="llm_next_csm_body">
+                    Три Sparse-класса неэффективности, описания метрик, ограничения сопоставления с GPU.
+                </p>
+                <a href="../docs/co-simulator-metrics.html" class="flow-arrow" data-translate="llm_next_csm_link">Перейти →</a>
+            </div>
+            <div class="card">
+                <h3 data-translate="llm_next_whitepaper_title">Whitepaper</h3>
+                <p data-translate="llm_next_whitepaper_body">
+                    Полная версия: проблема, решение, архитектура, дорожная карта, риски, открытые вопросы.
+                </p>
+                <a href="../index.html#contacts" class="flow-arrow" data-translate="llm_next_whitepaper_link">Запросить →</a>
+            </div>
+        </div>
+
+        <div style="margin-top: 48px; display:flex; gap:16px; flex-wrap:wrap;">
+            <a href="index.html" class="btn-secondary" data-translate="example_back_all">← Все примеры</a>
+            <a href="../index.html#contacts" class="btn-primary" data-translate="example_cta">Обсудить пилот →</a>
+        </div>
+    </section>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="container footer">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <a href="../index.html" class="logo" style="text-decoration:none;">
+                    <div class="logo-icon" style="width:32px;height:32px;font-size:14px;">G</div>
+                    <span class="logo-text" style="font-size:20px;">Giga<span>Sparse</span></span>
+                </a>
+                <p data-translate="footer_desc">GigaSparse - Fabless IP для AI ускорителей нового поколения.</p>
+            </div>
+            <div class="footer-col">
+                <h4 data-translate="footer_products">Продукты</h4>
+                <ul>
+                    <li><a href="llm-attention.html" data-translate="footer_inference">GigaSparse для LLM Attention</a></li>
+                    <li><a href="neuromorphic.html" style="color:#a78bfa;" data-translate="footer_training">GigaSparse для Нейроморфов</a></li>
+                    <li><a href="edge-ai.html" style="color:#fbbf24;" data-translate="footer_hpc_interconnect">Ultra-Low Power for Edge AI</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4 data-translate="footer_resources">Ресурсы</h4>
+                <ul>
+                    <li><a href="../docs/index.html" data-translate="footer_docs">Документация</a></li>
+                    <li><a href="index.html" data-translate="footer_examples">Примеры</a></li>
+                    <li><a href="https://github.com/" target="_blank" rel="noopener">GitHub</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4 data-translate="footer_company">Компания</h4>
+                <ul>
+                    <li><a href="../about.html" data-translate="footer_about">О нас</a></li>
+                    <li><a href="../team.html" data-translate="footer_team">Команда</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© 2026 GigaSparse. All rights reserved.</span>
+            <div class="footer-bottom-links">
+                <a href="#">Twitter</a>
+                <a href="#">LinkedIn</a>
+                <a href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../assets/js/common.js"></script>    
+</body>
+</html>

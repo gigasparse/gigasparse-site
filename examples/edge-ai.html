@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ultra-Low Power for Edge AI - GigaSparse</title>
+    <meta name="description" content="GigaSparse снижает энергобюджет edge-систем за счёт сокращения нерегулярного трафика памяти, аппаратного power gating и детерминированной FSM-архитектуры." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../assets/css/base.css" />
+</head>
+<body>
+
+    <div class="bg-grid"></div>
+    <div class="glow-orb"></div>
+    <div class="glow-orb"></div>
+
+    <!-- NAVBAR -->
+    <nav class="container">
+        <div class="navbar">
+            <a href="../index.html" class="logo">
+                <div class="logo-icon">G</div>
+                <span class="logo-text">Giga<span>Sparse</span></span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="../index.html" data-translate="nav_home">Главная</a></li>
+                <li><a href="index.html" data-translate="nav_examples_back">← Все примеры</a></li>
+                <li><a href="../docs/index.html" data-translate="nav_docs">Документация</a></li>
+            </ul>
+            <div class="lang-switcher">
+                <button class="lang-btn active" data-lang="ru" onclick="switchLanguage('ru')">RU</button>
+                <button class="lang-btn" data-lang="en" onclick="switchLanguage('en')">EN</button>
+                <button class="lang-btn" data-lang="zh" onclick="switchLanguage('zh')">中文</button>
+            </div>
+            <button class="hamburger" onclick="toggleMobileMenu()" aria-label="Меню">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+        <div class="mobile-menu" id="mobileMenu">
+            <a href="../index.html" data-translate="nav_home">Главная</a>
+            <a href="index.html" data-translate="nav_examples_back">← Все примеры</a>
+            <a href="../docs/index.html" data-translate="nav_docs">Документация</a>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <div class="lp-hero-wrapper">
+        <section class="hero container">
+            <div class="hero-badge">
+                <span class="dot"></span>
+                <span data-translate="edge_badge">Пример · Ultra-Low Power для Edge AI</span>
+            </div>
+
+            <h1 class="hero-title" style="font-size: clamp(32px, 6vw, 56px);" data-translate="edge_hero_title">
+                Энергия на Edge уходит<br>
+                <span class="highlight">не на вычисления</span>, а на память
+            </h1>
+
+            <p class="hero-subtitle" style="max-width: 780px;" data-translate="edge_hero_subtitle">
+                GigaSparse сокращает нерегулярный трафик памяти, фильтрует шум до записи в буфер
+                и полностью отключает конвейер обработки событий между пакетами данных (батчами).
+                Это один из способов сократить энергопотребление edge-системы, фильтруя шум и сохраняя события, которые несут полезную информацию.
+            </p>
+
+            <div class="lp-disclaimer" style="margin-top: 28px;">
+                <strong data-translate="edge_disclaimer_title">О цифрах на этой странице.</strong>
+                <span data-translate="edge_disclaimer_body">
+                    <span class="lp-status-badge m">М</span> - измерено на cycle-accurate модели;
+                    <span class="lp-status-badge o">О</span> - порядковая оценка по открытым данным;
+                    <span class="lp-status-badge c">Ц</span> - целевой ориентир программы измерений на FPGA.
+                    Статус указан рядом с каждой цифрой.
+                </span>
+            </div>
+        </section>
+    </div>
+
+    <!-- ПРЕАМБУЛА: USER-CASE -->
+    <section class="container" style="padding-top: 24px;">
+        <div class="mw-callout mw-callout-definition">
+            <strong data-translate="edge_usecase_title">User-case: edge и Космос.</strong>
+            <span data-translate="edge_usecase_body">
+                Edge-устройства и космические аппараты работают в memory-bound режиме: основная энергия уходит на доставку данных из памяти, а не на вычисления. Поэтому выигрыш по энергии даёт блок, который уменьшает число и объём транзакций к памяти, а не блок, который быстрее считает. GigaSparse нацелен именно на это: он сокращает нерегулярный трафик памяти, фильтрует шум до записи в буфер и полностью отключает конвейер обработки событий между батчами.
+            </span>
+        </div>
+    </section>
+
+    <!-- TOC -->
+    <div class="container">
+        <div class="lp-toc">
+            <a href="#thesis" data-translate="edge_toc_thesis">Тезис</a>
+            <a href="#how" data-translate="edge_toc_how">Как экономит</a>
+            <a href="#compare" data-translate="edge_toc_compare">Сравнение</a>
+            <a href="#scenarios" data-translate="edge_toc_scenarios">Сценарии</a>
+            <a href="#space" data-translate="edge_toc_space">Космос</a>
+            <a href="#roadmap" data-translate="edge_toc_roadmap">Roadmap</a>
+            <a href="#faq" data-translate="edge_toc_faq">FAQ</a>
+        </div>
+    </div>
+
+    <!-- 1. THESIS -->
+    <section class="section container" id="thesis">
+        <h2 class="section-title"><span class="num">1</span> <span data-translate="edge_s1_title">Главный тезис</span></h2>
+        <p class="section-subtitle" data-translate="edge_s1_subtitle">
+            В memory-bound задачах 60–80 % энергии системы уходит на перемещение данных.
+            GigaSparse нацелен именно на эту проблему.
+        </p>
+
+        <div class="card-grid">
+            <div class="card">
+                <h3 data-translate="edge_s1_problem_title">Проблема</h3>
+                <p data-translate="edge_s1_problem_body">
+                    Случайные одиночные чтения из DRAM - самый дорогой вид доступа.
+                    Каждая мелкая транзакция активирует строку, тратит энергию PHY и контроллера
+                    и держит интерфейс памяти в активном состоянии дольше необходимого.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="edge_s1_what_title">Что делает GigaSparse</h3>
+                <p data-translate="edge_s1_what_body">
+                    Берёт список координат (или маску), сортирует адреса, склеивает соседние
+                    обращения в длинные пакеты, фильтрует шум и нули ещё до записи
+                    и выдаёт компактный буфер. Число транзакций падает на порядки.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="edge_s1_conclusion_title">Выводы для потребления энергии</h3>
+                <p data-translate="edge_s1_conclusion_body">
+                    Меньше транзакций → меньше энергии на память.
+                    Короткий предсказуемый батч → раньше можно отключить и конвейер обработки событий, и интерфейсы памяти.
+                    Это и есть основной вклад в low-power бюджет.
+                </p>
+            </div>
+        </div>
+
+        <div class="mw-callout mw-callout-example" style="margin-top: 24px;">
+            <strong data-translate="edge_s1_limit_title">Граница применимости.</strong>
+            <span data-translate="edge_s1_limit_body">
+                GigaSparse не ускоряет вычисления. Он уменьшает число и объём транзакций к памяти, чтобы вычисления получали подготовленные данные и система меньше времени проводила в энергозатратном активном режиме памяти.
+            </span>
+        </div>
+    </section>
+
+    <!-- 2. HOW IT SAVES ENERGY -->
+    <section class="section container" id="how">
+        <h2 class="section-title"><span class="num">2</span> <span data-translate="edge_s2_title">Три механизма экономии</span></h2>
+        <p class="section-subtitle" data-translate="edge_s2_subtitle">
+            Все три работают одновременно и усиливают друг друга.
+        </p>
+
+        <div class="card-grid">
+            <div class="card">
+                <h3 data-translate="edge_s2_m1_title">1. Сокращение трафика памяти</h3>
+                <p data-translate="edge_s2_m1_body">
+                    <strong>Sorter</strong> группирует адреса по банку и строке: банк - это независимый модуль памяти, строка - это минимальная единица данных, которая читается из памяти за одну активацию. Запросы к одной строке объединяются в одну транзакцию.
+                    <strong>Coalescer</strong> склеивает соседние адреса в длинные burst-транзакции.
+                    <strong>Sparsity Filter</strong> блокирует запись шума и нулей вентилем Write-Enable
+                    ещё до обращения к буферу.
+                </p>
+                <p style="margin-top:12px; font-size:13px; color:#94a3b8;" data-translate="edge_s2_m1_metric1">
+                    Утилизация шины на разреженном сборе: с 5–10 % до 80–90 %
+                    <span class="lp-tag m">М</span> (cycle-accurate модель). Подтверждение на FPGA - этап 2.
+                </p>
+                <p style="margin-top:6px; font-size:13px; color:#94a3b8;" data-translate="edge_s2_m1_metric2">
+                    Целевое снижение объёма записей фильтром: 30–90 %
+                    <span class="lp-tag c">Ц</span>
+                </p>
+            </div>
+
+            <div class="card">
+                <h3 data-translate="edge_s2_m2_title">2. Полное отключение между батчами</h3>
+                <p data-translate="edge_s2_m2_body">
+                    GigaSparse - конечный автомат. У него нет состояния, которое нужно сохранять
+                    между батчами: дескрипторы уже лежат в памяти. По завершении работы
+                    домены питания конвейера обработки событий полностью отключаются.
+                    Активными остаются только схема пробуждения и статусные регистры.
+                </p>
+                <p style="margin-top:12px; font-size:13px; color:#94a3b8;" data-translate="edge_s2_m2_note">
+                    Конвейер обработки событий - это <strong>Sorter</strong>, <strong>Coalescer</strong> и <strong>Sparsity Filter</strong>. Между батчами событий они не работают, и их питание отключается.
+                </p>
+                <p style="margin-top:12px; font-size:13px; color:#94a3b8;" data-translate="edge_s2_m2_metric">
+                    Коэффициент активности 1–10 % для типового событийного профиля
+                    <span class="lp-tag o">О</span>
+                </p>
+            </div>
+
+            <div class="card">
+                <h3 data-translate="edge_s2_m3_title">3. Нет накладных расходов, как у универсального ядра</h3>
+                <p data-translate="edge_s2_m3_body">
+                    Нет выборки и декодирования команд, предсказания ветвлений,
+                    спекулятивного исполнения и кэш-иерархии.
+                    Каждый транзистор работает на перемещение и фильтрацию данных.
+                    Управляющая логика занимает единицы процентов площади.
+                </p>
+                <p style="margin-top:12px; font-size:13px; color:#94a3b8;" data-translate="edge_s2_m3_metric">
+                    Доля управляющей логики - единицы процентов площади
+                    <span class="lp-tag c">Ц</span>
+                </p>
+            </div>
+        </div>
+
+        <!-- Energy cost table -->
+        <div class="lp-table-wrap" style="margin-top: 32px;">
+            <table>
+                <thead>
+                    <tr>
+                        <th data-translate="edge_s2_table_op">Операция</th>
+                        <th data-translate="edge_s2_table_energy">Энергия, пДж</th>
+                        <th data-translate="edge_s2_table_comment">Комментарий</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong data-translate="edge_s2_row1_op">Compare-and-swap в сортировщике</strong></td>
+                        <td data-translate="edge_s2_row1_energy">~1–3</td>
+                        <td data-translate="edge_s2_row1_comment">Чистая комбинационная логика</td>
+                    </tr>
+                    <tr>
+                        <td><strong data-translate="edge_s2_row2_op">Чтение 64 бит из локальной SRAM</strong></td>
+                        <td data-translate="edge_s2_row2_energy">~5–10</td>
+                        <td data-translate="edge_s2_row2_comment">Быстро и дёшево</td>
+                    </tr>
+                    <tr>
+                        <td><strong data-translate="edge_s2_row3_op">Чтение 64 бит из DRAM (открытая строка)</strong></td>
+                        <td data-translate="edge_s2_row3_energy">~100–300</td>
+                        <td data-translate="edge_s2_row3_comment">Повторное обращение к строке</td>
+                    </tr>
+                    <tr>
+                        <td><strong data-translate="edge_s2_row4_op">Чтение 64 бит из DRAM (случайный промах строки)</strong></td>
+                        <td data-translate="edge_s2_row4_energy">~1000–3000</td>
+                        <td data-translate="edge_s2_row4_comment">Активация банка + PHY + контроллер</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Concrete scenario -->
+        <div class="card" style="margin-top: 28px;">
+            <h3 data-translate="edge_s2_scenario_title">От пикоджоулей к долларам: сценарий экономии для edge-робота</h3>
+
+            <p style="margin-bottom: 14px;" data-translate="edge_s2_scenario_intro">
+                Возьмём типичную задачу: мобильный робот или дрон с событийной камерой (DVS).
+                Камера выдаёт поток координат изменившихся пикселей. В спокойной сцене
+                значительная часть событий - шум и фон; в активной - локальные изменения.
+            </p>
+
+            <div class="lp-table-wrap" style="margin: 16px 0;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th data-translate="edge_s2_scenario_th_param">Параметр сценария</th>
+                            <th data-translate="edge_s2_scenario_th_value">Значение</th>
+                            <th data-translate="edge_s2_scenario_th_status">Статус</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td data-translate="edge_s2_scenario_row1_label">Средний поток событий</td>
+                            <td data-translate="edge_s2_scenario_row1_value">200 000 событий/с</td>
+                            <td><span class="lp-tag o">О</span></td>
+                        </tr>
+                        <tr>
+                            <td data-translate="edge_s2_scenario_row2_label">Доля шума / фона, которую можно отфильтровать</td>
+                            <td data-translate="edge_s2_scenario_row2_value">40–70 %</td>
+                            <td><span class="lp-tag o">О</span></td>
+                        </tr>
+                        <tr>
+                            <td data-translate="edge_s2_scenario_row3_label">Энергия случайного чтения 64 бит из DRAM</td>
+                            <td data-translate="edge_s2_scenario_row3_value">~1000–3000 пДж</td>
+                            <td><span class="lp-tag o">О</span></td>
+                        </tr>
+                        <tr>
+                            <td data-translate="edge_s2_scenario_row4_label">Энергия после сортировки + склейки (на полезный элемент)</td>
+                            <td data-translate="edge_s2_scenario_row4_value">~10–50 пДж</td>
+                            <td><span class="lp-tag c">Ц</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h4 style="margin: 18px 0 8px; color:#e2e8f0;" data-translate="edge_s2_scenario_without_title">Что происходит без GigaSparse</h4>
+            <p data-translate="edge_s2_scenario_without_body">
+                Каждый координатный элемент обрабатывается как отдельное (или почти отдельное)
+                обращение к памяти. При 200 тыс. событий/с и энергии ~1–3 нДж на случайный доступ
+                только подсистема памяти тратит порядка <strong>0,2–0,6 Вт</strong> только на доставку
+                сырого потока. Плюс CPU/OpenCV, который потом фильтрует шум уже после загрузки.
+            </p>
+
+            <h4 style="margin: 18px 0 8px; color:#e2e8f0;" data-translate="edge_s2_scenario_with_title">Что делает GigaSparse</h4>
+            <p data-translate="edge_s2_scenario_with_body">
+                1. Аппаратно отбрасывает 40–70 % шума до записи.<br>
+                2. Сортирует оставшиеся адреса и склеивает их в длинные пакеты.<br>
+                3. Выдаёт компактный буфер и отключает конвейер обработки событий до следующего пакета данных.
+            </p>
+            <p style="margin-top: 10px;" data-translate="edge_s2_scenario_with_body2">
+                Объём полезных обращений к памяти падает в несколько раз, а оставшиеся
+                обращения становятся дешёвыми (открытая строка / burst). Оценка энергии
+                на полезное событие - единицы–десятки наноджоулей вместо сотен.
+            </p>
+
+            <h4 style="margin: 18px 0 8px; color:#e2e8f0;" data-translate="edge_s2_scenario_scale_title">Масштаб на систему</h4>
+            <div class="lp-table-wrap" style="margin: 12px 0;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th data-translate="edge_s2_scale_th_metric">Показатель</th>
+                            <th data-translate="edge_s2_scale_th_without">Без аппаратной предобработки</th>
+                            <th data-translate="edge_s2_scale_th_with">С GigaSparse (целевой ориентир)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td data-translate="edge_s2_scale_row1_metric">Энергия подсистемы «сенсор → буфер»</td>
+                            <td data-translate="edge_s2_scale_row1_without">0,2–0,6 Вт (только память + софт-фильтр)</td>
+                            <td data-translate="edge_s2_scale_row1_with">в 3–10× ниже <span class="lp-tag c">Ц</span></td>
+                        </tr>
+                        <tr>
+                            <td data-translate="edge_s2_scale_row2_metric">Влияние на батарею 50 Вт·ч</td>
+                            <td data-translate="edge_s2_scale_row2_without">Существенная статья бюджета при всегда-включённом зрении</td>
+                            <td data-translate="edge_s2_scale_row2_with">Статья становится второстепенной; растёт время работы или можно уменьшить ёмкость</td>
+                        </tr>
+                        <tr>
+                            <td data-translate="edge_s2_scale_row3_metric">Системный эффект</td>
+                            <td data-translate="edge_s2_scale_row3_without">Либо короткий полёт / смена, либо более тяжёлая батарея</td>
+                            <td data-translate="edge_s2_scale_row3_with">Либо +15–40 % времени работы, либо меньший вес/стоимость батареи</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p style="margin-top: 16px; color:#cbd5e1;">
+                <strong data-translate="edge_s2_money_title">Деньги.</strong>
+                <span data-translate="edge_s2_money_body">На одном устройстве экономия - это либо более дешёвая/лёгкая батарея,
+                либо большее время работы без замены батарейки. На парке из сотен роботов или дронов это уже часы непрерывной работы и десятки тысяч сэкономленных долларов на закупках и обслуживании. Точная сумма зависит от
+                цены батареи, стоимости простоя и профиля миссии; порядок эффекта -
+                заметный вклад в SWaP-бюджет.</span>
+            </p>
+
+            <p style="margin-top: 14px; font-size: 13px; color:#94a3b8;" data-translate="edge_s2_disclaimer">
+                Все цифры выше - порядковые оценки и целевые ориентиры.
+                Точные значения «энергия на полезное событие» и «ватты на реальном потоке»
+                - предмет измерений на FPGA-стенде (этап 1 дорожной карты).
+            </p>
+        </div>
+    </section>
+
+    <!-- 3. COMPARISON -->
+    <section class="section container" id="compare">
+        <h2 class="section-title"><span class="num">3</span> <span data-translate="edge_s3_title">Сравнение с альтернативами</span></h2>
+        <p class="section-subtitle" data-translate="edge_s3_subtitle">
+            GigaSparse занимает нишу, которую универсальные CPU и GPU/NPU закрывают плохо:
+            разреженный и событийный сбор данных при жёстком энергобюджете.
+        </p>
+
+        <div class="lp-table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th data-translate="edge_s3_th_aspect">Аспект</th>
+                        <th data-translate="edge_s3_th_cpu">CPU (софт)</th>
+                        <th data-translate="edge_s3_th_gpu">GPU / NPU</th>
+                        <th data-translate="edge_s3_th_gs">GigaSparse (FSM)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong data-translate="edge_s3_row1_aspect">Разреженный / событийный сбор</strong></td>
+                        <td class="lp-cmp-no" data-translate="edge_s3_row1_cpu">Медленно, энергоёмко</td>
+                        <td class="lp-cmp-part" data-translate="edge_s3_row1_gpu">Неэффективно на мелких случайных доступах</td>
+                        <td class="lp-cmp-yes" data-translate="edge_s3_row1_gs">Аппаратный XYL-gather: список координат → сортировка → длинные burst’ы</td>
+                    </tr>
+                    <tr>
+                        <td><strong data-translate="edge_s3_row2_aspect">Простой между батчами</strong></td>
+                        <td class="lp-cmp-no" data-translate="edge_s3_row2_cpu">Утечки тока, мА<br><span style="font-size:12px;opacity:0.8">питание обычно не снимается</span></td>
+                        <td class="lp-cmp-no" data-translate="edge_s3_row2_gpu">Утечки тока, мА<br><span style="font-size:12px;opacity:0.8">питание обычно не снимается</span></td>
+                        <td class="lp-cmp-yes" data-translate="edge_s3_row2_gs">Полное отключение доменов, нА<br><span style="font-size:12px;opacity:0.8">power gating конвейера</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong data-translate="edge_s3_row3_aspect">Детерминизм задержки</strong></td>
+                        <td class="lp-cmp-no" data-translate="edge_s3_row3_cpu">Нет (планировщик ОС, кэши, прерывания)</td>
+                        <td class="lp-cmp-part" data-translate="edge_s3_row3_gpu">Частичный</td>
+                        <td class="lp-cmp-yes" data-translate="edge_s3_row3_gs">До такта: одинаковый вход → одинаковое число тактов</td>
+                    </tr>
+                    <tr>
+                        <td><strong data-translate="edge_s3_row4_aspect">Фильтрация шума</strong></td>
+                        <td class="lp-cmp-no" data-translate="edge_s3_row4_cpu">Программная, после загрузки в память</td>
+                        <td class="lp-cmp-part" data-translate="edge_s3_row4_gpu">Программная</td>
+                        <td class="lp-cmp-yes" data-translate="edge_s3_row4_gs">Аппаратная, до записи в буфер (Write-Enable)</td>
+                    </tr>
+                    <tr>
+                        <td><strong data-translate="edge_s3_row5_aspect">Утилизация шины на случайном доступе</strong></td>
+                        <td class="lp-cmp-no" data-translate="edge_s3_row5_cpu">5–10 % <span class="lp-tag o">О</span></td>
+                        <td class="lp-cmp-no" data-translate="edge_s3_row5_gpu">5–10 % <span class="lp-tag o">О</span></td>
+                        <td class="lp-cmp-yes" data-translate="edge_s3_row5_gs">80–90 % <span class="lp-tag m">М</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong data-translate="edge_s3_row6_aspect">Пригодность к аппаратной избыточности</strong></td>
+                        <td class="lp-cmp-no" data-translate="edge_s3_row6_cpu">Сложно</td>
+                        <td class="lp-cmp-no" data-translate="edge_s3_row6_gpu">Сложно</td>
+                        <td class="lp-cmp-yes" data-translate="edge_s3_row6_gs">Просто</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card" style="margin-top: 24px;">
+            <h3 data-translate="edge_s3_redundancy_title">Что означает «пригодность к аппаратной избыточности»</h3>
+            <p style="margin-bottom: 12px;" data-translate="edge_s3_redundancy_intro">
+                В системах с высокими требованиями к отказоустойчивости (промышленность, транспорт, бортовая электроника)
+                применяют два основных приёма защиты от сбоев:
+            </p>
+            <ul style="color:#cbd5e1; padding-left: 20px; line-height: 1.7;">
+                <li style="margin-bottom: 10px;" data-translate="edge_s3_redundancy_tmr">
+                    <strong>TMR (Triple Modular Redundancy)</strong> - тройное модульное резервирование.
+                    Критическая логика реализуется в трёх экземплярах; результат выбирается голосованием.
+                    Если один экземпляр дал сбой, два других перекрывают ошибку.
+                    Чем проще и меньше блок, тем дешевле и надёжнее его троировать.
+                </li>
+                <li style="margin-bottom: 10px;" data-translate="edge_s3_redundancy_edac">
+                    <strong>EDAC (Error Detection And Correction)</strong> - обнаружение и исправление ошибок в памяти.
+                    К данным добавляются проверочные разряды; при чтении ошибки одиночных (и иногда двойных) битов
+                    обнаруживаются и исправляются на лету.
+                </li>
+            </ul>
+            <p style="margin-top: 14px;" data-translate="edge_s3_redundancy_conclusion">
+                У GigaSparse управляющая логика - компактный конечный автомат без крупных кэш-массивов
+                и сложного конвейера команд. Такой блок проще покрыть TMR и EDAC, чем универсальный CPU или GPU (такое свойство архитектуры).
+            </p>
+        </div>
+    </section>
+
+    <!-- 4. SCENARIOS -->
+    <section class="section container" id="scenarios">
+        <h2 class="section-title"><span class="num">4</span> <span data-translate="edge_s4_title">Сценарии на Edge</span></h2>
+        <p class="section-subtitle" data-translate="edge_s4_subtitle">
+            Основной рынок - автономные и промышленные системы с событийным или разреженным потоком данных.
+        </p>
+
+        <div class="card-grid">
+            <div class="card">
+                <h3 data-translate="edge_s4_sc1_title">Робототехника и дроны</h3>
+                <p data-translate="edge_s4_sc1_body">
+                    Событийное зрение (DVS) с детерминированной задержкой реакции.
+                    Power gating в паузах между пачками событий снижает средний бюджет батареи.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="edge_s4_sc2_title">Промышленное зрение</h3>
+                <p data-translate="edge_s4_sc2_body">
+                    Вычитание фона, контроль качества, трекинг.
+                    Сбор только изменившихся пикселей по маске вместо полного кадра -
+                    меньше трафик памяти и меньше энергия на кадр.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="edge_s4_sc3_title">Носимая биометрия и акустика</h3>
+                <p data-translate="edge_s4_sc3_body">
+                    Аппаратный «сторож»: фильтрует фон и пробуждает основной вычислитель
+                    только по полезному сигналу. Остальное время конвейер отключён.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="edge_s4_sc4_title">Автономная сенсорика</h3>
+                <p data-translate="edge_s4_sc4_body">
+                    Жёсткий энергобюджет, длительная автономность.
+                    Предобработка событийного потока до подачи в вычислительное ядро
+                    с предсказуемым потреблением.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. SPACE -->
+    <section class="section container" id="space">
+        <h2 class="section-title"><span class="num">5</span> <span data-translate="edge_s5_title">Космос: тот же memory-bound паттерн, но с жёсткими ограничениями</span></h2>
+        <p class="section-subtitle" data-translate="edge_s5_subtitle">
+            Космические аппараты и бортовые системы работают в условиях, где энергия, надёжность и детерминизм критичны. GigaSparse здесь предлагается как гипотеза для оптимизации, требующая подтверждения на FPGA и радиационных испытаниях.
+        </p>
+
+        <div class="card-grid">
+            <div class="card">
+                <h3 data-translate="edge_s5_problem_title">Проблема</h3>
+                <p data-translate="edge_s5_problem_body">
+                    Событийные сенсоры на борту - звёздные трекеры, датчики радиации, акустические сенсоры - выдают разреженный поток событий. Обработка на бортовом вычислителе ограничена энергобюджетом и радиационной стойкостью. Каждое лишнее обращение к памяти - это энергия и риск сбоя.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="edge_s5_why_title">Почему GigaSparse подходит</h3>
+                <p data-translate="edge_s5_why_body">
+                    Конечный автомат без крупных кэш-массивов и сложного конвейера команд проще покрыть TMR и EDAC. Power gating между батчами событий снижает средний энергобюджет. Детерминированная задержка важна для систем реального времени. Фильтрация шума до записи в буфер уменьшает трафик памяти.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="edge_s5_limit_title">Ограничение</h3>
+                <p data-translate="edge_s5_limit_body">
+                    Это гипотеза, а не готовый продукт. Для Космоса нужны радиационные испытания, подтверждение на FPGA и квалификация под целевой техпроцесс. GigaSparse не заменяет бортовой вычислитель - он снимает с него нагрузку по доставке данных.
+                </p>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- 6. ROADMAP -->
+    <section class="section container" id="roadmap">
+        <h2 class="section-title"><span class="num">6</span> <span data-translate="edge_s6_title">Дорожная карта</span></h2>
+
+        <div class="lp-roadmap">
+            <div class="lp-roadmap-step">
+                <div class="lp-step-num">1</div>
+                <div class="lp-step-body">
+                    <h4 data-translate="edge_rm1_title">FPGA-прототип</h4>
+                    <p data-translate="edge_rm1_body">RTL, cycle-accurate верификация, измерения тока простоя, пробуждения и энергии на событие.</p>
+                </div>
+                <span class="lp-step-status current" data-translate="edge_rm1_status">Текущий этап</span>
+            </div>
+            <div class="lp-roadmap-step">
+                <div class="lp-step-num">2</div>
+                <div class="lp-step-body">
+                    <h4 data-translate="edge_rm2_title">Тестовый кристалл</h4>
+                    <p data-translate="edge_rm2_body">Кремниевое подтверждение мощности и площади, температурная характеристика.</p>
+                </div>
+                <span class="lp-step-status next" data-translate="edge_rm2_status">Следующий</span>
+            </div>
+            <div class="lp-roadmap-step">
+                <div class="lp-step-num">3</div>
+                <div class="lp-step-body">
+                    <h4 data-translate="edge_rm3_title">Серийный IP</h4>
+                    <p data-translate="edge_rm3_body">Харденинг под целевые техпроцессы, квалификация, расширение контура надёжности.</p>
+                </div>
+                <span class="lp-step-status future" data-translate="edge_rm3_status">В планах</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. FAQ -->
+    <section class="section container" id="faq">
+        <h2 class="section-title"><span class="num">7</span> <span data-translate="edge_s7_title">Частые вопросы</span></h2>
+
+        <div class="lp-faq-item">
+            <h4 data-translate="edge_faq1_q">Чем GigaSparse отличается от DMA?</h4>
+            <p data-translate="edge_faq1_a">
+                DMA копирует данные по регулярным адресам.
+                GigaSparse читает список координат, сортирует и склеивает запросы,
+                аппаратно фильтрует нерелевантные элементы и выдаёт компактный буфер.
+            </p>
+        </div>
+
+        <div class="lp-faq-item">
+            <h4 data-translate="edge_faq2_q">Работает ли блок с плотными данными?</h4>
+            <p data-translate="edge_faq2_a">
+                Да, но оптимум - разреженные и событийные потоки.
+                Для плотных регулярных потоков целесообразнее обычные потоковые DMA-каналы.
+            </p>
+        </div>
+
+        <div class="lp-faq-item">
+            <h4 data-translate="edge_faq3_q">Какова модель программирования?</h4>
+            <p data-translate="edge_faq3_a">
+                Хост готовит link-list дескрипторы в памяти и запускает блок одним обращением.
+                Дальше GigaSparse работает автономно и сигнализирует о завершении прерыванием.
+            </p>
+        </div>
+
+        <div class="lp-faq-item">
+            <h4 data-translate="edge_faq4_q">Откуда берётся экономия энергии?</h4>
+            <p data-translate="edge_faq4_a">
+                Из трёх источников одновременно: меньше транзакций к памяти,
+                полное отключение конвейера обработки событий между батчами и отсутствие накладных
+                расходов, как у универсального ядра. Главный вклад даёт сокращение
+                нерегулярного трафика памяти.
+            </p>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="container" id="contacts" style="padding: 24px 0 80px;">
+        <div class="lp-cta-box">
+            <h2 class="section-heading" data-translate="edge_cta_title">Обсудить проект</h2>
+            <p class="section-subheading" data-translate="edge_cta_subtitle">
+                Запросите оценочный комплект, методику измерений и архитектурную документацию.
+            </p>
+            <div class="hero-actions" style="margin-top: 20px; justify-content: flex-start;">
+                <a href="../index.html#contacts" class="btn-primary" data-translate="edge_cta_btn1">Связаться с нами</a>
+                <a href="../docs/co-simulator-metrics.html" class="btn-secondary" data-translate="edge_cta_btn2">Метрики GigaSparse →</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="container footer">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <a href="../index.html" class="logo" style="text-decoration:none;">
+                    <div class="logo-icon" style="width:32px;height:32px;font-size:14px;">G</div>
+                    <span class="logo-text" style="font-size:20px;">Giga<span>Sparse</span></span>
+                </a>
+                <p data-translate="footer_desc">GigaSparse - Fabless IP для AI ускорителей нового поколения.</p>
+            </div>
+            <div class="footer-col">
+                <h4 data-translate="footer_products">Продукты</h4>
+                <ul>
+                    <li><a href="llm-attention.html" data-translate="footer_inference">GigaSparse для LLM Attention</a></li>
+                    <li><a href="neuromorphic.html" style="color:#a78bfa;" data-translate="footer_training">GigaSparse для Нейроморфов</a></li>
+                    <li><a href="edge-ai.html" style="color:#fbbf24;" data-translate="footer_hpc_interconnect">Ultra-Low Power for Edge AI</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4 data-translate="footer_resources">Ресурсы</h4>
+                <ul>
+                    <li><a href="../docs/index.html" data-translate="footer_docs">Документация</a></li>
+                    <li><a href="index.html" data-translate="footer_examples">Примеры</a></li>
+                    <li><a href="https://github.com/" target="_blank" rel="noopener">GitHub</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4 data-translate="footer_company">Компания</h4>
+                <ul>
+                    <li><a href="../about.html" data-translate="footer_about">О нас</a></li>
+                    <li><a href="../team.html" data-translate="footer_team">Команда</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© 2026 GigaSparse. All rights reserved.</span>
+            <div class="footer-bottom-links">
+                <a href="#">Twitter</a>
+                <a href="#">LinkedIn</a>
+                <a href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
+            </div>
+        </div>
+    </footer>
+
+<script src="../assets/js/common.js"></script>
+</body>
+</html>

@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GigaSparse для нейроморфного вычислителя AX - Примеры</title>
+    <meta name="description" content="GigaSparse - аппаратный предпроцессор для нейроморфного вычислителя AX: фильтрация шума, сортировка, упаковка событий. Снижает стоимость системы, снимает с CPU предобработку." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../assets/css/base.css" />
+</head>
+<body>
+
+    <div class="bg-grid"></div>
+    <div class="glow-orb"></div>
+    <div class="glow-orb"></div>
+
+    <!-- ===== NAVBAR ===== -->
+    <nav class="container">
+        <div class="navbar">
+            <a href="../index.html" class="logo">
+                <div class="logo-icon">G</div>
+                <span class="logo-text">Giga<span>Sparse</span></span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="../index.html" data-translate="nav_home">Главная</a></li>
+                <li><a href="index.html" data-translate="nav_examples_back">← Все примеры</a></li>
+                <li><a href="../docs/index.html" data-translate="nav_docs">Документация</a></li>
+            </ul>
+            <div class="lang-switcher">
+                <button class="lang-btn active" data-lang="ru" onclick="switchLanguage('ru')">RU</button>
+                <button class="lang-btn" data-lang="en" onclick="switchLanguage('en')">EN</button>
+                <button class="lang-btn" data-lang="zh" onclick="switchLanguage('zh')">中文</button>
+            </div>
+            <button class="hamburger" onclick="toggleMobileMenu()" aria-label="Меню">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+        <div class="mobile-menu" id="mobileMenu">
+            <a href="../index.html" data-translate="nav_home">Главная</a>
+            <a href="index.html" data-translate="nav_examples_back">← Все примеры</a>
+            <a href="../docs/index.html" data-translate="nav_docs">Документация</a>
+        </div>
+    </nav>
+
+    <!-- ===== HERO + ONE-LINER + ЛИД ===== -->
+    <section class="hero container" style="padding-top: 40px;">
+        <div class="hero-badge">
+            <span class="dot"></span>
+            <span data-translate="neuro_badge">Пример · Нейроморфы</span>
+        </div>
+        <h1 class="hero-title" style="font-size: clamp(32px, 6vw, 56px);">
+            GigaSparse для <span class="highlight">нейроморфного вычислителя AX</span>
+        </h1>
+
+        <!-- One-liner для инвестора -->
+        <div style="max-width: 860px; margin: 0 auto 32px; padding: 24px 28px; background: linear-gradient(135deg, rgba(37,99,235,0.08), rgba(124,58,237,0.05)); border: 1px solid rgba(37,99,235,0.25); border-radius: 18px; text-align: left;">
+            <p style="font-size: clamp(18px, 2vw, 22px); font-weight: 600; color: #e5e7eb; line-height: 1.5; margin: 0;" data-translate="neuro_one_liner">
+                GigaSparse снижает стоимость нейроморфной системы (целевой ориентир - 15–30 %) за счёт более эффективного использования хост-CPU и шины памяти. Точные значения зависят от профиля нагрузки и конфигурации системы и подлежат подтверждению на FPGA-стенде.
+            </p>
+        </div>
+
+        <p class="hero-subtitle" style="max-width: 860px; text-align: left; margin: 0 auto 24px;" data-translate="neuro_lead_what">
+            AX - российский нейроморфный вычислитель: 36 программируемых ядер, 9 блоков по 3×3, техпроцесс 28 нм, разделяемая память ядра 32 КБ. Ядра обмениваются короткими сообщениями: адрес 8 бит, значение 16 бит (полезная нагрузка события), код операции 3–4 бита. AX обрабатывает не кадры от традиционных камер, а поток событий от сенсоров - DVS-камер, тактильных датчиков, акустических сенсоров.
+        </p>
+
+        <p class="hero-subtitle" style="max-width: 860px; text-align: left; margin: 0 auto 24px; font-size: clamp(16px, 1.6vw, 19px); color: #94a3b8;" data-translate="neuro_lead_problem">
+            Сенсоры выдают хаотичный поток событий: часть этих событий - шум, часть - фон, а часть - дубликаты. Если подать такой поток прямо в вычислитель AX, то часть сообщений потеряется из-за переполнения входных очередей, а ядра будут тратить такты на обработку событий, которые не несут полезной информации. Это переполнение на входе из-за объёма потока данных - Sparse-класс Core (см. ниже). Поэтому сейчас предобработку выполняет CPU через OpenCV - это медленно, энергоёмко и даёт недетерминированную задержку.
+        </p>
+
+        <p class="hero-subtitle" style="max-width: 860px; text-align: left; margin: 0 auto 24px; font-size: clamp(16px, 1.6vw, 19px); color: #cbd5e1;" data-translate="neuro_lead_solution">
+            GigaSparse - аппаратный предпроцессор между сенсором и вычислителем AX. GigaSparse снимает с CPU предобработку и с ядер AX - работу с необработанным (raw) потоком. GigaSparse фильтрует шум, упорядочивает события, упаковывает их в формат вычислителя AX и подаёт в ядра только то, что оптимально для вычислений. Ядра AX получают события, готовые к обработке.
+        </p>
+
+        <p style="font-size:13px; color:#64748b; max-width: 860px; margin: 0 auto 24px; text-align: left;" data-translate="neuro_ax_disclaimer">
+            AX - обезличенное обозначение российского нейроморфного вычислителя. Конкретное имя не раскрывается без письменного согласия производителя. Технические характеристики соответствуют открытым материалам.
+        </p>
+    </section>
+
+    <!-- ===== ПРЕДИСЛОВИЕ: ЛЕГЕНДА СТАТУСОВ ===== -->
+    <section class="section container" id="legend" style="padding-top: 24px;">
+        <h2 class="section-title" style="margin-bottom: 8px;">
+            <span data-translate="neuro_legend_title">Как читать метки «сейчас» и «после FPGA»</span>
+        </h2>
+        <p class="section-subtitle" data-translate="neuro_legend_subtitle">
+            В таблицах и на схеме встречаются две пометки. Они означают разные этапы разработки.
+        </p>
+
+        <div class="card-grid">
+            <div class="card" style="border: 2px solid rgba(37,99,235,0.6);">
+                <h3><span class="lp-tag m">сейчас</span> <span data-translate="neuro_legend_now_title">GigaSparse Core</span></h3>
+                <p data-translate="neuro_legend_now_body">
+                    То, что уже реализовано и работает в продукте <strong>GigaSparse Core</strong>. Это фильтрация шума, сортировка адресов, объединение соседних запросов в длинные транзакции, упаковка в формат вычислителя AX. На схеме эти блоки имеют <strong>синюю окантовку</strong>. Пометка «сейчас» относится именно к GigaSparse Core, а не к тому, что «сейчас в системе работает и без GigaSparse».
+                </p>
+            </div>
+            <div class="card" style="border: 2px solid rgba(234,179,8,0.6);">
+                <h3><span class="lp-tag c">после FPGA</span> <span data-translate="neuro_legend_later_title">Layout Engine и Queue Manager</span></h3>
+                <p data-translate="neuro_legend_later_body">
+                    То, что появится позже - после того как <strong>GigaSparse Core</strong> будет полностью реализован на FPGA и появится доступ к аппаратным метрикам платформы (конфликтам памяти, очередям, пулам сообщений). Это <strong>Layout Engine</strong> и <strong>Queue Manager</strong>. На схеме доставки событий они не показаны, потому что работают не с объёмом потока событий, а с layout данных в памяти и с неравномерностью поступления запросов в очередях. На всех блоках «после FPGA» используется <strong>оранжевая окантовка</strong> - один цвет для обоих механизмов, потому что цвет кодирует статус, а не механизм. До этого момента они остаются гипотезой переноса концепции с GPU-профилей.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== 1. КОМУ ЭТА СТРАНИЦА ===== -->
+    <section class="section container" id="audience">
+        <h2 class="section-title"><span class="num">1</span> <span data-translate="neuro_aud_title">Кому и зачем эта страница</span></h2>
+        <p class="section-subtitle" data-translate="neuro_aud_subtitle">
+            Эта страница - для владельца архитектуры AX и других российских нейроморфных и событийных вычислителей. Задачи у них похожие: обрабатывать поток событий быстро, экономно и предсказуемо в реальных системах, а не только в лабораторных демонстрациях. Всё, что описано ниже, применимо к любому такому вычислителю с поправкой на его формат сообщений и архитектуру памяти.
+        </p>
+
+        <div class="card-grid">
+            <div class="card">
+                <h3 data-translate="neuro_aud_problem_title">Задача вычислителя</h3>
+                <p data-translate="neuro_aud_problem_body">
+                    Обрабатывать событийный поток. Ядра должны быть заняты вычислениями, а не перекладкой данных. Энергопотребление должно быть доступным для установки вычислителя в дроны, в роботов и бортовые системы без активного охлаждения.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="neuro_aud_reality_title">Реальность</h3>
+                <p data-translate="neuro_aud_reality_body">
+                    Сенсоры выдают хаотичный поток событий с шумом и фоном. Предобработка сейчас выполняется на CPU через OpenCV - это накладные расходы, которые несёт вся система. Ядра при прямой подаче нефильтрованного потока тратят такты на события, которые не несут полезной информации. Входные очереди на границе «сенсор → вычислитель» переполняются из-за объёма потока данных - это Sparse-класс Core (см. ниже).
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="neuro_aud_question_title">Что обсуждают на старте проекта интеграции GigaSparse и вычислителя класса AX</h3>
+                <p data-translate="neuro_aud_question_body">
+                    Как снять с CPU предобработку и не отвлекать ядра на необработанный поток. Решение - аппаратный предпроцессор, который делает фильтрацию, сортировку и упаковку до того, как данные попадут в ядра вычислителя.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="neuro_aud_answer_title">Что предлагает GigaSparse</h3>
+                <p data-translate="neuro_aud_answer_body">
+                    Готовый IP-блок, который решает эту задачу. Сейчас в продукте <strong>GigaSparse Core</strong> - фильтрация, сортировка и упаковка в формат вычислителя AX. Позже - <strong>Layout Engine</strong> и <strong>Queue Manager</strong> для тех случаев, когда ядро само справляется с объёмом, но упирается в структуру памяти или неравномерность потока запросов.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== 2. ТРИ SPARSE-КЛАССА ===== -->
+    <section class="section container" id="problem">
+        <h2 class="section-title"><span class="num">2</span> <span data-translate="neuro_s2_title">С чем именно работает GigaSparse: три Sparse-класса неэффективности</span></h2>
+        <p class="section-subtitle" data-translate="neuro_s2_subtitle">
+            Финальный этап доставки данных до вычислительного ядра AX - это три независимых класса оптимизаций (способа пред-обработки). В таблице - описание каждого класса: т.е. что происходит, на каком факте архитектуры AX или GPU-профиле это основано, и какой механизм GigaSparse это решает. <p>&nbsp;</p> <strong>В нейроморфном сценарии Core - целевой Sparse-класс</strong>: GigaSparse Core уже фильтрует шум и нули в потоке событий. Но в GPU-сценарии Core - контрольный класс (эталон объёма), см. страницу <a href="../docs/memory-wall-metrics.html" style="color:#60a5fa;">Метрики Memory Wall</a>.
+        </p>
+
+        <div class="mw-callout mw-callout-definition" style="margin-bottom: 20px;">
+            <p>&nbsp;</p>
+            <strong data-translate="neuro_s2_core_flow_title">Core и Flow - это разные типы переполнения.</strong>
+            <span data-translate="neuro_s2_core_flow_body">
+                <strong>Core</strong> - переполнение <strong>на входе</strong> (граница «сенсор → вычислитель») из-за <strong>объёма</strong> потока данных слишком много шума, нулей и дубликатов. Решается фильтрацией. <strong>Flow</strong> - переполнение <strong>внутри</strong> (пулы сообщений ядра, граница «ядро ↔ ядро») из-за <strong>неравномерности</strong> потока: запросы приходят всплесками, пул не успевает их обслуживать. Решается управлением очередями.
+            </span>
+        </div>
+
+        <div class="lp-table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th data-translate="neuro_cls_th_class">Sparse-класс</th>
+                        <th data-translate="neuro_cls_th_status">Статус для AX</th>
+                        <th data-translate="neuro_cls_th_what">Ситуация</th>
+                        <th data-translate="neuro_cls_th_symptom">Проблема</th>
+                        <th data-translate="neuro_cls_th_mechanism">Механизм GigaSparse</th>
+                        <th data-translate="neuro_cls_th_source">Основание</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="lp-tag o">Core</span></td>
+                        <td><strong>целевой</strong> <span class="lp-tag m" style="font-size:10px;">сейчас</span></td>
+                        <td data-translate="neuro_cls_core_what">Поток событий <strong>слишком большой по объёму</strong>: много шума, нулей и дубликатов.</td>
+                        <td data-translate="neuro_cls_core_symptom"><strong>Переполнение входных очередей на границе «сенсор → вычислитель»</strong> из-за объёма потока данных; ядра будут тратить такты на обработку событий, которые не несут полезной информации; предобработка на CPU через OpenCV.</td>
+                        <td data-translate="neuro_cls_core_mech">Sparsity / Noise Filter + Sorter: фильтрация нулей и шума, сжатие, оптимизация потока, упаковка в формат вычислителя AX.</td>
+                        <td><span class="lp-tag m">факт архитектуры AX</span></td>
+                    </tr>
+                    <tr>
+                        <td><span class="lp-tag c">Layout</span></td>
+                        <td><strong>гипотеза</strong> <span class="lp-tag c" style="font-size:10px;">после FPGA</span></td>
+                        <td data-translate="neuro_cls_layout_what">Данные плотные, но расположены в памяти так, что каждое обращение порождает конфликт.</td>
+                        <td data-translate="neuro_cls_layout_symptom">Конфликты банков памяти случаются чаще, чем происходят обращения; простой при высокой загрузке ядер.</td>
+                        <td data-translate="neuro_cls_layout_mech">Layout Engine: выравнивание по банкам памяти GPU/NPU, padding, переупаковка значений активаций под конкретный формат вычислений ядра (включая сдвиги под регистр RX).</td>
+                        <td><span class="lp-tag o">GPU-профиль, перенос - гипотеза</span></td>
+                    </tr>
+                    <tr>
+                        <td><span class="lp-tag m">Flow</span></td>
+                        <td><strong>гипотеза</strong> <span class="lp-tag c" style="font-size:10px;">после FPGA</span></td>
+                        <td data-translate="neuro_cls_flow_what">Поток событий <strong>неравномерный по времени</strong>: запросы приходят всплесками, пулы сообщений внутри ядра не успевают их обслуживать.</td>
+                        <td data-translate="neuro_cls_flow_symptom"><strong>Переполнение пулов сообщений внутри ядра</strong> из-за неравномерности потока; простои процедур в ожидании сообщений; недетерминированная задержка на 95-м и 99-м процентилях.</td>
+                        <td data-translate="neuro_cls_flow_mech">Queue Manager: дедупликация, приоритизация, управление потоком на входных очередях и пулах сообщений.</td>
+                        <td><span class="lp-tag c">теория очередей, гипотеза</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card-grid" style="margin-top:24px;">
+            <div class="card">
+                <h3 data-translate="neuro_fact1_title">AX: 36 ядер, 28 нм, 32 КБ shared memory</h3>
+                <p data-translate="neuro_fact1_body">
+                    9 блоков по 3×3, разделяемая память ядра 32 КБ. Для визуальных трансформеров этого мало: данные постоянно подгружаются извне. <strong>Источник:</strong> открытые материалы производителя.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="neuro_fact2_title">AX: формат сообщений 8/16/3–4</h3>
+                <p data-translate="neuro_fact2_body">
+                    Адрес 8 бит, значение 16 бит (знаковое), код операции 3–4 бита. Типы: SigEpi, RowEpi, ColEpi, CoreEpi. Это формат, в который GigaSparse должен упаковать поток. <strong>Источник:</strong> открытые материалы производителя.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="neuro_fact3_title">AX: переполнение входных очередей</h3>
+                <p data-translate="neuro_fact3_body">
+                    При прямой подаче потока входные очереди переполняются из-за объёма потока данных, а ядра тратят такты на обработку событий, которые не несут полезной информации. Это типичный пример Sparse-класса Core. <strong>Источник:</strong> открытые материалы производителя.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="neuro_fact4_title">AX: предобработка на CPU</h3>
+                <p data-translate="neuro_fact4_body">
+                    В текущем пайплайне масштабирование, сегментация и фильтрация выполняются на CPU через OpenCV. Энергия и время тратятся там, где нейроморфы должны давать преимущество. <strong>Источник:</strong> открытые материалы производителя.
+                </p>
+            </div>
+        </div>
+
+        <div class="mw-callout mw-callout-example" style="margin-top:24px;">
+            <strong data-translate="neuro_s2_conclusion_title">Почему выбраны эти три класса.</strong>
+            <span data-translate="neuro_s2_conclusion_body">
+                Sparse-класс Core предварительно подтверждается прямо на архитектуре AX: входные очереди переполняются из-за объёма потока данных, ядра тратят такты на события без полезной информации, а предобработка выполняется на CPU через OpenCV. Sparse-класс Flow на AX описан на уровне архитектуры: входные очереди и пулы сообщений есть, но метрик переполнения в открытых материалах нет - их нужно получить на FPGA-стенде. Sparse-класс Layout подтверждён на профилях GPU-ядер (Accel-Sim, H100-SASS): CUDA ядро act_and_mul имеет 1 476 208 конфликтов памяти при 1 370 880 обращениях. Методика измерения - на странице <a href="../docs/memory-wall-metrics.html" style="color:#60a5fa;">Метрики Memory Wall</a>. Перенос Layout и Flow на AX - гипотеза до FPGA-измерений.
+            </span>
+        </div>
+    </section>
+
+    <!-- ===== 3. СХЕМА ===== -->
+    <section class="section container" id="scheme">
+        <h2 class="section-title"><span class="num">3</span> <span data-translate="neuro_s3_title">Как происходит доставка событий от сенсора до ядра процессора AX</span></h2>
+        <p class="section-subtitle" data-translate="neuro_s3_subtitle">
+            На схеме - цепочка доставки событий (<strong>GigaSparse Core</strong>) к нейроморфу. <strong>Layout Engine</strong> и <strong>Queue Manager</strong> работают с layout данных в памяти и с неравномерностью поступления запросов в очередях, а не с объёмом потока событий, поэтому в схему доставки не включены. Они описаны в разделе 4.
+        </p>
+
+        <!-- SVG-схема доставки событий -->
+        <div class="lp-table-wrap" style="padding: 24px;">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 580" width="100%" style="max-width: 1100px; height: auto; display: block; margin: 0 auto;" font-family="Inter, Arial, Helvetica, sans-serif" role="img" aria-label="Схема доставки событий от сенсора до ядра AX через GigaSparse Core">
+                <defs>
+                    <marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                        <path d="M 0 0 L 10 5 L 0 10 z" fill="#60a5fa"/>
+                    </marker>
+                    <marker id="arr-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                        <path d="M 0 0 L 10 5 L 0 10 z" fill="#f59e0b"/>
+                    </marker>
+                    <marker id="arr-slate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                        <path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/>
+                    </marker>
+
+                    <linearGradient id="g-core" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="rgba(37,99,235,0.14)"/>
+                        <stop offset="100%" stop-color="rgba(37,99,235,0.05)"/>
+                    </linearGradient>
+                    <linearGradient id="g-ax" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="rgba(124,58,237,0.14)"/>
+                        <stop offset="100%" stop-color="rgba(124,58,237,0.05)"/>
+                    </linearGradient>
+                    <linearGradient id="g-later" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="rgba(245,158,11,0.12)"/>
+                        <stop offset="100%" stop-color="rgba(245,158,11,0.04)"/>
+                    </linearGradient>
+                    <linearGradient id="g-sensor" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="rgba(148,163,184,0.10)"/>
+                        <stop offset="100%" stop-color="rgba(148,163,184,0.03)"/>
+                    </linearGradient>
+                    <linearGradient id="g-now" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="rgba(37,99,235,0.08)"/>
+                        <stop offset="100%" stop-color="rgba(37,99,235,0.03)"/>
+                    </linearGradient>
+                </defs>
+
+                <rect width="1200" height="580" fill="transparent"/>
+
+                <text x="20" y="30" font-size="13" font-weight="600" fill="#94a3b8" letter-spacing="0.02em">ОСНОВНОЙ ПОТОК СОБЫТИЙ</text>
+
+                <!-- ===== ОСНОВНАЯ ЦЕПОЧКА ===== -->
+
+                <!-- Сенсор -->
+                <rect x="20" y="50" width="140" height="64" rx="10" fill="url(#g-sensor)" stroke="rgba(148,163,184,0.45)"/>
+                <text x="90" y="76" font-size="13" font-weight="600" text-anchor="middle" fill="#e5e7eb">Сенсор / вход</text>
+                <text x="90" y="94" font-size="11" text-anchor="middle" fill="#94a3b8">DVS · AER · replay</text>
+
+                <!-- Декодер -->
+                <rect x="190" y="50" width="140" height="64" rx="10" fill="url(#g-sensor)" stroke="rgba(148,163,184,0.45)"/>
+                <text x="260" y="76" font-size="13" font-weight="600" text-anchor="middle" fill="#e5e7eb">Декодер событий</text>
+                <text x="260" y="94" font-size="11" text-anchor="middle" fill="#94a3b8">MIPI CSI-2 / AER</text>
+
+                <!-- GigaSparse Core -->
+                <rect x="360" y="40" width="380" height="132" rx="14" fill="url(#g-core)" stroke="rgba(37,99,235,0.75)" stroke-width="2"/>
+                <text x="550" y="64" font-size="15" font-weight="700" text-anchor="middle" fill="#93c5fd">GigaSparse Core</text>
+                <text x="550" y="82" font-size="11" text-anchor="middle" fill="#60a5fa">IP-блок · статус: сейчас</text>
+
+                <rect x="380" y="96" width="108" height="56" rx="8" fill="rgba(255,255,255,0.04)" stroke="rgba(96,165,250,0.55)"/>
+                <text x="434" y="118" font-size="11" font-weight="600" text-anchor="middle" fill="#bfdbfe">Noise Filter</text>
+                <text x="434" y="134" font-size="10" text-anchor="middle" fill="#94a3b8">отсев шума</text>
+
+                <rect x="498" y="96" width="108" height="56" rx="8" fill="rgba(255,255,255,0.04)" stroke="rgba(96,165,250,0.55)"/>
+                <text x="552" y="118" font-size="11" font-weight="600" text-anchor="middle" fill="#bfdbfe">Sorter</text>
+                <text x="552" y="134" font-size="10" text-anchor="middle" fill="#94a3b8">сортировка</text>
+
+                <rect x="616" y="96" width="108" height="56" rx="8" fill="rgba(255,255,255,0.04)" stroke="rgba(96,165,250,0.55)"/>
+                <text x="670" y="118" font-size="11" font-weight="600" text-anchor="middle" fill="#bfdbfe">Coalescer</text>
+                <text x="670" y="134" font-size="10" text-anchor="middle" fill="#94a3b8">объединение</text>
+
+                <!-- Формат AX - СИНИЙ (статус «сейчас», часть GigaSparse Core) -->
+                <rect x="360" y="184" width="380" height="42" rx="8" fill="rgba(37,99,235,0.08)" stroke="rgba(96,165,250,0.55)"/>
+                <text x="550" y="202" font-size="11" font-weight="600" text-anchor="middle" fill="#93c5fd">Формат сообщений AX · статус: сейчас</text>
+                <text x="550" y="217" font-size="10" text-anchor="middle" fill="#94a3b8">адрес 8 бит · значение 16 бит · код операции 3–4 бита</text>
+
+                <!-- Буфер -->
+                <rect x="770" y="50" width="140" height="64" rx="10" fill="url(#g-sensor)" stroke="rgba(148,163,184,0.45)"/>
+                <text x="840" y="76" font-size="13" font-weight="600" text-anchor="middle" fill="#e5e7eb">Буфер</text>
+                <text x="840" y="94" font-size="11" text-anchor="middle" fill="#94a3b8">SRAM / DDR</text>
+
+                <!-- Пулы сообщений -->
+                <rect x="940" y="50" width="140" height="64" rx="10" fill="url(#g-ax)" stroke="rgba(124,58,237,0.65)"/>
+                <text x="1010" y="76" font-size="13" font-weight="600" text-anchor="middle" fill="#c4b5fd">Пулы сообщений</text>
+                <text x="1010" y="94" font-size="11" text-anchor="middle" fill="#a78bfa">ядер AX</text>
+
+                <!-- Ядра AX -->
+                <rect x="1100" y="40" width="80" height="132" rx="12" fill="url(#g-ax)" stroke="rgba(124,58,237,0.75)" stroke-width="2"/>
+                <text x="1140" y="66" font-size="13" font-weight="700" text-anchor="middle" fill="#c4b5fd">Ядра AX</text>
+                <text x="1140" y="84" font-size="10" text-anchor="middle" fill="#a78bfa">36 ядер</text>
+                <text x="1140" y="98" font-size="10" text-anchor="middle" fill="#a78bfa">9 блоков по 3×3</text>
+                <text x="1140" y="112" font-size="10" text-anchor="middle" fill="#a78bfa">28 нм</text>
+                <text x="1140" y="126" font-size="10" text-anchor="middle" fill="#a78bfa">32 КБ shared</text>
+                <text x="1140" y="146" font-size="10" text-anchor="middle" fill="#a78bfa">spiking · SNN</text>
+
+                <!-- Стрелки -->
+                <line x1="160" y1="82" x2="188" y2="82" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr-slate)"/>
+                <line x1="330" y1="82" x2="358" y2="82" stroke="#60a5fa" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+                <line x1="740" y1="82" x2="768" y2="82" stroke="#60a5fa" stroke-width="1.8" marker-end="url(#arr-blue)"/>
+                <line x1="910" y1="82" x2="938" y2="82" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr-slate)"/>
+                <line x1="1080" y1="82" x2="1098" y2="82" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr-slate)"/>
+
+                <!-- ===== СВОЙСТВА GIGASPARSE CORE - ЗОНА «СЕЙЧАС» ===== -->
+                <rect x="20" y="260" width="1160" height="100" rx="14" fill="url(#g-now)" stroke="rgba(37,99,235,0.45)" stroke-dasharray="5 3"/>
+                <text x="40" y="288" font-size="12" font-weight="600" fill="#93c5fd" letter-spacing="0.02em">СВОЙСТВА GIGASPARSE CORE · СТАТУС: СЕЙЧАС</text>
+
+                <rect x="40" y="300" width="360" height="46" rx="8" fill="rgba(255,255,255,0.03)" stroke="rgba(96,165,250,0.45)"/>
+                <text x="220" y="320" font-size="11" font-weight="600" text-anchor="middle" fill="#bfdbfe">Детерминированный FSM · Power gating</text>
+                <text x="220" y="336" font-size="10" text-anchor="middle" fill="#94a3b8">Предсказуемая задержка</text>
+
+                <rect x="420" y="300" width="360" height="46" rx="8" fill="rgba(255,255,255,0.03)" stroke="rgba(96,165,250,0.45)"/>
+                <text x="600" y="320" font-size="11" font-weight="600" text-anchor="middle" fill="#bfdbfe">Счётчики/статусы · Прерывания аномалий</text>
+                <text x="600" y="336" font-size="10" text-anchor="middle" fill="#94a3b8">Watchdog-ready FSM</text>
+
+                <rect x="800" y="300" width="360" height="46" rx="8" fill="rgba(255,255,255,0.03)" stroke="rgba(96,165,250,0.45)"/>
+                <text x="980" y="320" font-size="11" font-weight="600" text-anchor="middle" fill="#bfdbfe">Целостность дескрипторов</text>
+                <text x="980" y="336" font-size="10" text-anchor="middle" fill="#94a3b8">CRC на link-list (опционально)</text>
+
+                <!-- ===== ВНЕ СХЕМЫ ДОСТАВКИ · ПОСЛЕ FPGA ===== -->
+                <rect x="20" y="390" width="1160" height="160" rx="14" fill="rgba(255,255,255,0.02)" stroke="rgba(148,163,184,0.25)" stroke-dasharray="8 5"/>
+                <text x="40" y="418" font-size="12" font-weight="600" fill="#94a3b8" letter-spacing="0.02em">ВНЕ СХЕМЫ ДОСТАВКИ СОБЫТИЙ · СТАТУС: ПОСЛЕ FPGA</text>
+
+                <rect x="40" y="436" width="540" height="96" rx="10" fill="url(#g-later)" stroke="rgba(245,158,11,0.55)"/>
+                <text x="310" y="460" font-size="13" font-weight="700" text-anchor="middle" fill="#fbbf24">Layout Engine</text>
+                <text x="310" y="478" font-size="11" text-anchor="middle" fill="#cbd5e1">Выравнивание по банкам памяти, padding,</text>
+                <text x="310" y="494" font-size="11" text-anchor="middle" fill="#cbd5e1">переупаковка под формат ядра</text>
+                <text x="310" y="516" font-size="10" text-anchor="middle" fill="#94a3b8">Работает с layout памяти, не с потоком событий</text>
+
+                <rect x="620" y="436" width="540" height="96" rx="10" fill="url(#g-later)" stroke="rgba(245,158,11,0.55)"/>
+                <text x="890" y="460" font-size="13" font-weight="700" text-anchor="middle" fill="#fbbf24">Queue Manager</text>
+                <text x="890" y="478" font-size="11" text-anchor="middle" fill="#cbd5e1">Дедупликация, приоритизация,</text>
+                <text x="890" y="494" font-size="11" text-anchor="middle" fill="#cbd5e1">управление потоком на очередях</text>
+                <text x="890" y="516" font-size="10" text-anchor="middle" fill="#94a3b8">Работает с очередями, не с потоком событий</text>
+            </svg>
+        </div>
+
+        <!-- Легенда схемы -->
+        <div class="card" style="margin-top: 20px;">
+            <h3 data-translate="neuro_scheme_legend_title">Легенда схемы</h3>
+            <ul style="color:#94a3b8; margin: 12px 0 0 20px; line-height: 1.9;">
+                <li data-translate="neuro_scheme_legend_core">
+                    <strong>Синяя окантовка</strong> - <strong>GigaSparse Core</strong>. Реализовано, работает в продукте. Эти блоки уменьшают <strong>объём</strong> потока (отсеивают шум и нули) и упаковывают события в формат вычислителя AX.
+                </li>
+                <li data-translate="neuro_scheme_legend_not">
+                    <strong>Не включены в схему:</strong> <strong>Layout Engine</strong> и <strong>Queue Manager</strong>. Layout Engine работает с layout данных в памяти, а не с потоком событий. Queue Manager работает с <strong>неравномерностью поступления запросов</strong> в очередях и пулах: сглаживает всплески, приоритизирует, дедуплицирует. Он не уменьшает объём потока - этим занимается Core. Поэтому на схеме доставки событий Queue Manager не показан. Описаны в разделе 4.
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- ===== 4. ЧТО ДЕЛАЕТ GIGASPARSE ===== -->
+    <section class="section container" id="solution">
+        <h2 class="section-title"><span class="num">4</span> <span data-translate="neuro_s4_title">Что делает GigaSparse</span></h2>
+        <p class="section-subtitle" data-translate="neuro_s4_subtitle">
+            <strong>GigaSparse</strong> - это три механизма (движка). Сейчас в продукте реализован <strong>GigaSparse Core</strong>. <strong>Layout Engine</strong> и <strong>Queue Manager</strong> появятся позже, после того как <strong>GigaSparse Core</strong> будет полностью реализован на FPGA и появится доступ к аппаратным метрикам платформы. Сравнение определений Sparse-классов с GPU-сценарием - на странице <a href="../docs/memory-wall-metrics.html" style="color:#60a5fa;">Метрики Memory Wall</a>.
+        </p>
+
+        <div class="lp-table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th data-translate="neuro_sol_th_class">Sparse-класс</th>
+                        <th data-translate="neuro_sol_th_mechanism">Механизм</th>
+                        <th data-translate="neuro_sol_th_what">Что делает</th>
+                        <th data-translate="neuro_sol_th_version">Когда</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="lp-tag o">Core</span></td>
+                        <td><strong>Sparsity / Noise Filter + Sorter + Coalescer</strong></td>
+                        <td data-translate="neuro_sol_core_body">Работает <strong>до записи в буфер</strong> - уменьшает объём потока. Отсеивает шум и слабые события. Слабые события - это события с малой амплитудой сигнала (ниже заданного порога), которые не несут полезной информации и только занимают место в буфере и такты ядра. Сжимает и оптимизирует поток. Сортирует адреса. Склеивает соседние запросы в длинные транзакции. Упаковывает в формат вычислителя AX.</td>
+                        <td><span class="lp-tag m">сейчас</span></td>
+                    </tr>
+                    <tr>
+                        <td><span class="lp-tag c">Layout</span></td>
+                        <td><strong>Layout Engine</strong></td>
+                        <td data-translate="neuro_sol_layout_body">Выравнивает блоки по границам банков памяти GPU/NPU. Добавляет padding в shared memory. Переупаковывает значения активаций под конкретный формат вычислений ядра - включая сдвиги под регистр RX. Это нужно, чтобы данные, которые ядро получит из буфера, лежали в памяти в том виде, в котором ядру удобно их читать и обрабатывать.</td>
+                        <td><span class="lp-tag c">после FPGA</span></td>
+                    </tr>
+                    <tr>
+                        <td><span class="lp-tag m">Flow</span></td>
+                        <td><strong>Queue Manager</strong></td>
+                        <td data-translate="neuro_sol_flow_body">Работает <strong>на входных очередях и пулах сообщений</strong> - управляет неравномерностью поступления запросов, а не их количеством. Дедуплицирует запросы. Приоритизирует критичные запросы. Сглаживает неравномерность: запросы, приходящие всплесками, обслуживаются детерминированным образом. Обеспечивает детерминированную доставку.</td>
+                        <td><span class="lp-tag c">после FPGA</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card-grid" style="margin-top:24px;">
+            <div class="card">
+                <h3 data-translate="neuro_sol_adv1_title">Как концепт эволюционировал</h3>
+                <p data-translate="neuro_sol_adv1_body">
+                    В ранней версии whitepaper <strong>GigaSparse</strong> был описан как «предпроцессор-фильтр»: с одной функцией - уменьшить объём потока событий (отсеять шум, нули, дубликаты). В текущей версии концепт расширен: анализ реальных профилей показал, что последний этап доставки - это три Sparse-класса, и фильтр решает только один из них. <strong>Layout Engine</strong> и <strong>Queue Manager</strong> добавлены как отдельные механизмы.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="neuro_sol_adv2_title">Почему это важно для AX</h3>
+                <p data-translate="neuro_sol_adv2_body">
+                    Если AX сам фильтрует нули в ядре - т.е. аппаратный пропуск пустых узлов матрицы процедур уже реализован - ценность Core-уровня снижается. Матрица процедур - это таблица, по которой ядро обходит свои вычислительные блоки; пустые узлы - это ячейки таблицы, в которых нет событий; ядро пропускает их без вычислений. Но <strong>Layout Engine</strong> и <strong>Queue Manager</strong> от этого не зависят: они работают с паттерном доступа и неравномерностью очередей, а не с разреженностью как таковой. Это важно для нейроморфного вычислителя: чем меньше ядро занято необработанным потоком, тем больше времени оно тратит на спайковые вычисления.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="neuro_sol_adv3_title">Детерминированный FSM</h3>
+                <p data-translate="neuro_sol_adv3_body">
+                    Архитектура <strong>GigaSparse</strong> - конечный автомат, а не универсальное RISC-ядро. Это даёт предсказуемую задержку доставки, критичную для сертифицированных ОСРВ реального времени. Если целевая ОС подтверждена - см. открытые вопросы в whitepaper.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="neuro_sol_adv4_title">Power Gating</h3>
+                <p data-translate="neuro_sol_adv4_body">
+                    <strong>GigaSparse</strong> полностью отключается в паузах между всплесками событий. В edge-устройствах (дроны, роботы) это главный способ экономии. Подробнее - на странице <a href="edge-ai.html" style="color:#60a5fa;">Ultra-Low Power for Edge AI</a>.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== 5. ЧЕГО НЕ ДЕЛАЕТ ===== -->
+    <section class="section container" id="boundary">
+        <h2 class="section-title"><span class="num">5</span> <span data-translate="neuro_s5_title">Чего GigaSparse не делает</span></h2>
+        <p class="section-subtitle" data-translate="neuro_s5_subtitle">
+            Здесь перечислено, что остаётся на стороне AX и что не входит в IP-блок GigaSparse.
+        </p>
+
+        <div class="card-grid">
+            <div class="card">
+                <h3 data-translate="neuro_boundary_not_title">Не заменяет ядро вычислителя AX</h3>
+                <p data-translate="neuro_boundary_not_body">
+                    <strong>GigaSparse</strong> не претендует на внутреннюю логику ядра, включая аппаратный пропуск пустых узлов матрицы процедур. Зона <strong>GigaSparse</strong> - доставка данных до ядра. Если вычислитель AX сам фильтрует нули, ценность Core-уровня снижается, но <strong>Layout Engine</strong> и <strong>Queue Manager</strong> остаются.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="neuro_boundary_not_compute_title">Не конкурирует с вычислителем AX как вычислитель</h3>
+                <p data-translate="neuro_boundary_not_compute_body">
+                    <strong>GigaSparse</strong> не выполняет вычисления нейросетей и не выполняет MAC-операции. Это предпроцессор: фильтрация, сортировка, упаковка, управление очередями. Всё, что связано с вычислениями, ложится на ядра вычислителя AX.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="neuro_boundary_not_dense_title">Не гарантирует выигрыш на плотном потоке</h3>
+                <p data-translate="neuro_boundary_not_dense_body">
+                    Если поток событий плотный, а не разреженный - фильтрация не даёт выигрыша. Сценарий Tile Loader держится на разреженности активаций W4A8; это нужно проверить на реальных профилях. <strong>Layout Engine</strong> и <strong>Queue Manager</strong> сохраняют ценность и на плотном потоке, если есть конфликты памяти или неравномерность очередей.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="neuro_boundary_not_mipi_title">Не включает декодер MIPI CSI-2</h3>
+                <p data-translate="neuro_boundary_not_mipi_body">
+                    Декодер событийных камер MIPI CSI-2 поставляется отдельно или как опция интеграции. Входной тракт (MIPI / AER / replay) обсуждается на этапе совместной спецификации.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== 6. СЦЕНАРИИ ===== -->
+    <section class="section container" id="scenarios">
+        <h2 class="section-title"><span class="num">6</span> <span data-translate="neuro_s6_title">Четыре сценария применения</span></h2>
+        <p class="section-subtitle" data-translate="neuro_s6_subtitle">
+            Разные задачи - разные метрики. Для каждого сценария указано, какой Sparse-класс он решает и на каком этапе доступен.
+        </p>
+
+        <div class="card-grid">
+            <div class="card" style="border-left: 3px solid #f87171;">
+                <h3 data-translate="neuro_sc1_title">6.1. Замена OpenCV на CPU</h3>
+                <p data-translate="neuro_sc1_class"><span class="lp-tag o">Core</span> <span class="lp-tag m" style="font-size:10px;">сейчас</span></p>
+                <p data-translate="neuro_sc1_body">
+                    Первичная фильтрация, сегментация и оптимизация потока перемещаются из программного тракта в кремний. Энергопотребление тракта «Камера → вычислитель AX» снижается, задержка становится детерминированной. CPU освобождается для других задач.
+                </p>
+                <p style="margin-top:10px; font-size:13px; color:#64748b;" data-translate="neuro_sc1_metric">
+                    Метрики: event throughput, drop rate, задержка на 50-м, 95-м и 99-м процентилях, energy per useful event.
+                </p>
+            </div>
+            <div class="card" style="border-left: 3px solid #a78bfa;">
+                <h3 data-translate="neuro_sc2_title">6.2. Tile Loader в память ядра</h3>
+                <p data-translate="neuro_sc2_class"><span class="lp-tag o">Core</span> <span class="lp-tag m" style="font-size:10px;">сейчас</span> + <span class="lp-tag c">Layout</span> <span class="lp-tag c" style="font-size:10px;">после FPGA</span></p>
+                <p data-translate="neuro_sc2_body">
+                    Запуск квантованных моделей (W4A8, EVA-02) упирается в 32 КБ shared memory. <strong>GigaSparse</strong> хранит карту активаций, фильтрует нулевые патчи и подаёт в память ядра только плотные блоки. Позже добавляется выравнивание по банкам памяти GPU/NPU и переупаковка под арифметику ядра.
+                </p>
+                <p style="margin-top:10px; font-size:13px; color:#64748b;" data-translate="neuro_sc2_metric">
+                    Метрики: объём подгружаемых данных, конфликты банков памяти на обращение, эффективная загрузка ядер.
+                </p>
+            </div>
+            <div class="card" style="border-left: 3px solid #60a5fa;">
+                <h3 data-translate="neuro_sc3_title">6.3. Цифровой препроцессор для ReRAM</h3>
+                <p data-translate="neuro_sc3_class"><span class="lp-tag o">Core</span> <span class="lp-tag m" style="font-size:10px;">сейчас</span> + <span class="lp-tag m">Flow</span> <span class="lp-tag c" style="font-size:10px;">после FPGA</span></p>
+                <p data-translate="neuro_sc3_body">
+                    Мемристорный бэкенд уже запущен «в железе» на базе FPGA-контроллера и ПК. <strong>GigaSparse</strong> берёт рутину: аппаратно формирует пакеты для ЦАП, фильтрует шум считывания, разгружает FPGA-контроллер, управляет очередями пакетов.
+                </p>
+                <p style="margin-top:10px; font-size:13px; color:#64748b;" data-translate="neuro_sc3_note">
+                    Сценарий с самым высоким порогом входа и самым слабым подтверждением. Экономику на нём пока просчитать невозможно до отдельного подтверждения от команды мемристорного проекта.
+                </p>
+            </div>
+            <div class="card" style="border-left: 3px solid #fbbf24;">
+                <h3 data-translate="neuro_sc4_title">6.4. Экспорт весов в спайковый симулятор</h3>
+                <p data-translate="neuro_sc4_class"><span class="lp-tag o">Core</span> <span class="lp-tag m" style="font-size:10px;">сейчас</span> <span class="lp-tag c" style="font-size:10px;">+ формат-конверсия</span></p>
+                <p data-translate="neuro_sc4_body">
+                    На этапе экспорта весов сеть выгружается в спайковый домен - <strong>GigaSparse</strong> уплотняет и фильтрует веса. На этапе обучения классифицирующей головы собирает активации, фильтрует по порогу и конвертирует в формат спайков для спайкового симулятора.
+                </p>
+                <p style="margin-top:10px; font-size:13px; color:#64748b;" data-translate="neuro_sc4_note">
+                    Целевой ориентир. Послойная оптимизация требует тысяч прогонов; аппаратная фильтрация спайков может ускорить симуляцию. Flow-компонент здесь не подтверждён - конверсия формата относится к Core.
+                </p>
+            </div>
+        </div>
+
+        <div class="mw-callout mw-callout-example" style="margin-top:24px;">
+            <strong data-translate="neuro_s6_conclusion_title">С чего начать.</strong>
+            <span data-translate="neuro_s6_conclusion_body">
+                Сценарии 6.1 и 6.2 - основные для AX. Они опираются на достаточно стабильные факты: OpenCV на CPU и 32 КБ shared memory. Сейчас от сценария 6.2 доступна только Core-часть - фильтрация нулевых патчей. Сценарии 6.3 и 6.4 - экспериментальные, экономику на них пока просчитать невозможно. Подробнее - в whitepaper, по запросу.
+            </span>
+        </div>
+
+        <div class="mw-callout mw-callout-definition" style="margin-top:20px;">
+            <strong data-translate="neuro_adjacent_title">Тот же паттерн за пределами AX.</strong>
+            <span data-translate="neuro_adjacent_body">
+                Тактильные сенсоры для робототехники, носимые биометрические интерфейсы, акустический мониторинг - везде сенсор выдаёт события, а не кадры. Везде нужна аппаратная фильтрация, структурирование layout и управление очередями. <strong>GigaSparse</strong> позиционируется как Edge AI Data Controller, а не только как нейроморфный предпроцессор. Подробнее - на странице <a href="edge-ai.html" style="color:#60a5fa;">Ultra-Low Power for Edge AI</a>.
+            </span>
+        </div>
+    </section>
+
+    <!-- ===== 7. ТОЧКИ ИНТЕГРАЦИИ ===== -->
+    <section class="section container" id="integration">
+        <h2 class="section-title"><span class="num">7</span> <span data-translate="neuro_s7_title">Три варианта интеграции</span></h2>
+        <p class="section-subtitle" data-translate="neuro_s7_subtitle">
+            Три интерфейса, через которые <strong>GigaSparse</strong> может подключаться к AX. Разные этапы, разные Sparse-классы, разные риски.
+        </p>
+
+        <div class="lp-table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th data-translate="neuro_int_th_path">Вариант</th>
+                        <th data-translate="neuro_int_th_desc">Что это</th>
+                        <th data-translate="neuro_int_th_class">Какой Sparse-класс решает</th>
+                        <th data-translate="neuro_int_th_stage">Этап</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong data-translate="neuro_int_iosmt_name">Последовательный интерфейс</strong></td>
+                        <td data-translate="neuro_int_iosmt_desc">Отдельный чип, общение с вычислителем AX через высокоскоростную последовательную передачу между СБИС.</td>
+                        <td><span class="lp-tag o">Core</span> + частично <span class="lp-tag c">Layout</span></td>
+                        <td><span class="lp-tag m">MVP</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong data-translate="neuro_int_iocore_name">Периферийное ядро</strong></td>
+                        <td data-translate="neuro_int_iocore_desc">Интеграция в периферийное ядро - блок для работы с внешней периферией.</td>
+                        <td><span class="lp-tag o">Core</span> + <span class="lp-tag m">Flow</span></td>
+                        <td><span class="lp-tag o">serial IP</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong data-translate="neuro_int_r_name">Сетевой маршрутизатор</strong></td>
+                        <td data-translate="neuro_int_r_desc">Встраивание в сетевой маршрутизатор для предварительной фильтрации и подготовки сообщений до попадания в сеть обмена между 36 ядрами.</td>
+                        <td><span class="lp-tag m">Flow</span> + <span class="lp-tag c">Layout</span></td>
+                        <td><span class="lp-tag c">перспектива</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card" style="margin-top:20px;">
+            <h3 data-translate="neuro_int_input_title">Входной тракт</h3>
+            <p data-translate="neuro_int_input_body">
+                Три источника событий: MIPI CSI-2 с аппаратным декодером (DVS-камеры), поток в формате AER, replay записанного датасета для эмуляции. Декодер формирует link-list дескрипторы на лету, без участия хост-CPU. Это соответствует природе нейроморфного вычислителя: на вход приходят события, а не кадры. Формат пакетов конкретной камеры - открытый вопрос MVP, согласуется с интегратором.
+            </p>
+        </div>
+
+        <div class="mw-callout mw-callout-honest" style="margin-top:20px;">
+            <strong data-translate="neuro_int_risk_title">Риск, который нужно проверить на FPGA.</strong>
+            <span data-translate="neuro_int_risk_body">
+                Интерфейс последовательной передачи или периферийного ядра может оказаться узким местом вместо CPU. То есть <strong>GigaSparse</strong> будет быстрым, а канал до вычислителя AX не пропустит нужную интенсивность событий. Это нужно проверить на FPGA до выбора варианта интеграции. Если канал узкий, выигрыш от <strong>Layout Engine</strong> и <strong>Queue Manager</strong> не проявится.
+            </span>
+        </div>
+    </section>
+
+    <!-- ===== 8. ФОРМАТЫ ===== -->
+    <section class="section container" id="formats">
+        <h2 class="section-title"><span class="num">8</span> <span data-translate="neuro_s8_title">Что ядро вычислителя AX читает из буфера</span></h2>
+        <p class="section-subtitle" data-translate="neuro_s8_subtitle">
+            Режим задаётся дескриптором. Ключ сортировки программируется: адрес, время, время + адрес, ROI, приоритет. От режима зависит, какой паттерн доступа увидит ядро.
+        </p>
+
+        <div class="lp-table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th data-translate="neuro_fmt_th_mode">Режим</th>
+                        <th data-translate="neuro_fmt_th_output">Выход</th>
+                        <th data-translate="neuro_fmt_th_purpose">Назначение</th>
+                        <th data-translate="neuro_fmt_th_version">Когда</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Event Cleaning</strong></td>
+                        <td data-translate="neuro_fmt_event_out">Компактный список событий (x, y, t, p, weight)</td>
+                        <td data-translate="neuro_fmt_event_purpose">Прямая подача в событийные ядра; сохранение событийной природы для SNN.</td>
+                        <td><span class="lp-tag m">сейчас</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Native Message</strong></td>
+                        <td data-translate="neuro_fmt_native_out">Сообщения формата вычислителя AX (адрес 8 бит, значение 16 бит, код операции 3–4 бита)</td>
+                        <td data-translate="neuro_fmt_native_purpose">Нативная подача в пулы сообщений ядра.</td>
+                        <td><span class="lp-tag m">сейчас</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Time-Window</strong></td>
+                        <td data-translate="neuro_fmt_tw_out">Спайки, сгруппированные по временным окнам</td>
+                        <td data-translate="neuro_fmt_tw_purpose">SNN с time-binning.</td>
+                        <td><span class="lp-tag m">сейчас</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>ROI Extraction</strong></td>
+                        <td data-translate="neuro_fmt_roi_out">Плотный или разреженный ROI-кадр</td>
+                        <td data-translate="neuro_fmt_roi_purpose">Гибридные сценарии: нейроморфный детектор + CNN.</td>
+                        <td><span class="lp-tag c">после FPGA</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Mask Output</strong></td>
+                        <td data-translate="neuro_fmt_mask_out">Маска изменений</td>
+                        <td data-translate="neuro_fmt_mask_purpose">Управление вторым проходом gather у второго сенсора.</td>
+                        <td><span class="lp-tag c">после FPGA</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="mw-callout mw-callout-example" style="margin-top:20px;">
+            <strong data-translate="neuro_s8_conclusion_title">Что доступно.</strong>
+            <span data-translate="neuro_s8_conclusion_body">
+                Три режима: Event Cleaning, Native Message и Time-Window. Они покрывают основные сценарии AX: прямая подача событий, подача в нативном формате сообщений и работа с временными окнами. ROI Extraction и Mask Output - это более поздний этап, гибридные сценарии с CNN. Конкретный набор режимов уточняется на этапе совместной спецификации интерфейса.
+            </span>
+        </div>
+    </section>
+
+    <!-- ===== 9. МЕТРИКИ ===== -->
+    <section class="section container" id="metrics">
+        <h2 class="section-title"><span class="num">9</span> <span data-translate="neuro_s9_title">Метрики в терминах AX</span></h2>
+        <p class="section-subtitle" data-translate="neuro_s9_subtitle">
+            <strong>GigaSparse</strong> измеряется в терминологии GPU - coal_stall, MSHR, occupancy. Но в AX актуальна терминология нейроморфной платформы. Вот соответствие.
+        </p>
+
+        <div class="lp-table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th data-translate="neuro_met_th_gpu">Метрика из GPU-терминологии</th>
+                        <th data-translate="neuro_met_th_platform">Аналог на нейроморфной платформе</th>
+                        <th data-translate="neuro_met_th_what">Что показывает</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>coal_stall</td>
+                        <td data-translate="neuro_met_coal_platform">Фрагментация транзакций в канале ввода и в сети обмена</td>
+                        <td data-translate="neuro_met_coal_what">Насколько нерегулярно события попадают в ядро.</td>
+                    </tr>
+                    <tr>
+                        <td>MSHR entry fail</td>
+                        <td data-translate="neuro_met_mshr_platform">Переполнение пулов сообщений, отброшенные события</td>
+                        <td data-translate="neuro_met_mshr_what">Сколько событий потеряно из-за перегрузки очередей.</td>
+                    </tr>
+                    <tr>
+                        <td>L2 miss rate</td>
+                        <td data-translate="neuro_met_l2_platform">Доля обращений за пределы разделяемой памяти ядра</td>
+                        <td data-translate="neuro_met_l2_what">Насколько часто ядро уходит во внешнюю память.</td>
+                    </tr>
+                    <tr>
+                        <td>L2_BW / port util</td>
+                        <td data-translate="neuro_met_bw_platform">Утилизация канала ввода</td>
+                        <td data-translate="neuro_met_bw_what">Насколько полно используется канал до вычислителя AX.</td>
+                    </tr>
+                    <tr>
+                        <td>W0_Scoreboard stall</td>
+                        <td data-translate="neuro_met_scoreboard_platform">Ожидание сообщений процедурами</td>
+                        <td data-translate="neuro_met_scoreboard_what">Сколько времени ядро ждёт данные.</td>
+                    </tr>
+                    <tr>
+                        <td>occupancy</td>
+                        <td data-translate="neuro_met_occ_platform">Полезная загрузка ядер / холостой обход матрицы процедур</td>
+                        <td data-translate="neuro_met_occ_what">Сколько работы ядро делает за такт.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="mw-callout mw-callout-example" style="margin-top:20px;">
+            <strong data-translate="neuro_s9_conclusion_title">Вывод.</strong>
+            <span data-translate="neuro_s9_conclusion_body">
+                Каждая метрика из GPU-терминологии имеет аналог на нейроморфной платформе. Значит, доказательства, собранные на GPU-профилях - Layout-конфликты, переполнение очередей - можно переформулировать в терминах вычислителя AX и проверить на FPGA. Собственные метрики <strong>GigaSparse</strong> - Effective Bandwidth, Sparse Hit Rate, Determinism Score - описаны на странице <a href="../docs/co-simulator-metrics.html" style="color:#60a5fa;">Метрики GigaSparse</a>.
+            </span>
+        </div>
+    </section>
+
+    <!-- ===== 10. НАДЁЖНОСТЬ ===== -->
+    <section class="section container" id="reliability">
+        <h2 class="section-title"><span class="num">10</span> <span data-translate="neuro_s10_title">Надёжность и контролируемость</span></h2>
+        <p class="section-subtitle" data-translate="neuro_s10_subtitle">
+            Для бортовых систем и ответственных применений скорость доставки - не единственное требование. Нужно, чтобы доставка была проверяемой.
+        </p>
+
+        <div class="card-grid">
+            <div class="card">
+                <h3 data-translate="neuro_rel1_title">Счётчики и статусы</h3>
+                <p data-translate="neuro_rel1_body">
+                    Статусные регистры и счётчики событий: принято, отклонено, переполнение. Внешний контур мониторинга видит, что происходит с потоком, без остановки ядра.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="neuro_rel2_title">Прерывания аномалий</h3>
+                <p data-translate="neuro_rel2_body">
+                    Прерывания переполнения и признак отказа пробуждения как сигнал аномалии. Watchdog-ready FSM: безопасное состояние при потере потока.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="neuro_rel3_title">Детерминизм как мониторинг</h3>
+                <p data-translate="neuro_rel3_body">
+                    Одинаковый вход → одинаковое время отклика. Функциональный мониторинг становится дешёвым: сравнение с эталонным прогоном без статистических методов.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="neuro_rel4_title">Целостность дескрипторов</h3>
+                <p data-translate="neuro_rel4_body">
+                    Опциональная проверка CRC на дескрипторах link-list. Защита от повреждения конфигурации в бортовых условиях.
+                </p>
+            </div>
+        </div>
+
+        <div class="mw-callout mw-callout-definition" style="margin-top:20px;">
+            <strong data-translate="neuro_rel_note_title">Значение для AX.</strong>
+            <span data-translate="neuro_rel_note_body">
+                AX - нейроморфный вычислитель (потенциально) для ответственных систем. Надёжность доставки данных - такая же часть контракта, как и скорость. <strong>GigaSparse</strong> делает доставку не только быстрее, но и проверяемой: каждый отброшенный спайк учтён, каждая аномалия сигнализирована.
+            </span>
+        </div>
+    </section>
+
+    <!-- ===== 11. ЧТО СЕЙЧАС, ЧТО ПОЗЖЕ ===== -->
+    <section class="section container" id="roadmap">
+        <h2 class="section-title"><span class="num">11</span> <span data-translate="neuro_s11_title">Что входит в продукт сейчас и что появится позже</span></h2>
+        <p class="section-subtitle" data-translate="neuro_s11_subtitle">
+            Два этапа с разными сроками и разными доказательствами. Полная методика - в whitepaper.
+        </p>
+
+        <div class="lp-table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th data-translate="neuro_rm_th_stage">Этап</th>
+                        <th data-translate="neuro_rm_th_scope">Состав</th>
+                        <th data-translate="neuro_rm_th_class">Sparse-классы</th>
+                        <th data-translate="neuro_rm_th_metrics">Чем доказывается</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong data-translate="neuro_rm_stage1">FPGA MVP (3–6 месяцев)</strong></td>
+                        <td data-translate="neuro_rm_scope1">Фильтр + сортировщик + коалесцер, формат сообщений вычислителя AX, power gating.</td>
+                        <td><span class="lp-tag o">Core</span> <span style="font-size:11px; color:#64748b;">(целевой)</span></td>
+                        <td data-translate="neuro_rm_metrics1">event throughput, drop rate, задержка на 50-м, 95-м и 99-м процентилях, energy per useful event.</td>
+                    </tr>
+                    <tr>
+                        <td><strong data-translate="neuro_rm_stage2">Serial IP (6–18 месяцев)</strong></td>
+                        <td data-translate="neuro_rm_scope2">Core + начало Layout: выравнивание и padding в Tile Loader.</td>
+                        <td><span class="lp-tag o">Core</span> + <span class="lp-tag c">Layout</span></td>
+                        <td data-translate="neuro_rm_metrics2">Конфликты банков памяти на обращение, эффективная загрузка ядер, объём подгрузки.</td>
+                    </tr>
+                    <tr>
+                        <td><strong data-translate="neuro_rm_stage3">Зрелый IP</strong></td>
+                        <td data-translate="neuro_rm_scope3">Layout Engine + Queue Manager полностью.</td>
+                        <td><span class="lp-tag o">Core</span> + <span class="lp-tag c">Layout</span> + <span class="lp-tag m">Flow</span></td>
+                        <td data-translate="neuro_rm_metrics3">Загрузка очередей и пулов, детерминизм на 99-м процентиле задержки, переполнение пулов.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card" style="margin-top:20px;">
+            <h3 data-translate="neuro_rm_method_title">Как измеряем: A/B на одном трейсе</h3>
+            <p data-translate="neuro_rm_method_body">
+                Точка A - прямая подача событий в вычислитель AX (без GigaSparse) или программная предобработка на CPU через OpenCV. Это базовый вариант: события идут в ядро как есть, либо их предварительно обрабатывает CPU. Точка C - подача событий через тракт с GigaSparse: фильтр, сортировщик, коалесцер, упаковка в формат вычислителя AX. Сравнение по метрикам из таблицы выше. Воспроизводимый событийный датасет, единая конфигурация ядра AX, одни и те же условия для обеих точек. Полная методика - в whitepaper, по запросу.
+            </p>
+        </div>
+
+        <div class="mw-callout mw-callout-definition" style="margin-top:20px;">
+            <strong data-translate="neuro_rm_boundary_title">Когда включается второй этап.</strong>
+            <span data-translate="neuro_rm_boundary_body">
+                <strong>Layout Engine</strong> и <strong>Queue Manager</strong> включаются только после того, как <strong>GigaSparse Core</strong> измерен на FPGA и появился доступ к аппаратным метрикам платформы: конфликтам памяти, очередям, пулам сообщений. До этого <strong>Layout Engine</strong> и <strong>Queue Manager</strong> остаются гипотезой переноса концепции с GPU-профилей. Если доступа к метрикам нет - <strong>Layout Engine</strong> и <strong>Queue Manager</strong> не могут быть проверены на AX, и второй этап не запускается.
+            </span>
+        </div>
+    </section>
+
+    <!-- ===== 12. КУДА ДАЛЬШЕ ===== -->
+    <section class="section container" id="next">
+        <h2 class="section-title"><span class="num">12</span> <span data-translate="neuro_s12_title">Куда дальше</span></h2>
+        <p class="section-subtitle" data-translate="neuro_s12_subtitle">
+            Определения метрик, методология и полный whitepaper.
+        </p>
+
+        <div class="card-grid">
+            <div class="card">
+                <h3 data-translate="neuro_next_csm_title">Метрики GigaSparse</h3>
+                <p data-translate="neuro_next_csm_body">
+                    Три Sparse-класса неэффективности, описания метрик, ограничения сопоставления с GPU.
+                </p>
+                <a href="../docs/co-simulator-metrics.html" class="flow-arrow" data-translate="neuro_next_csm_link">Перейти →</a>
+            </div>
+            <div class="card">
+                <h3 data-translate="neuro_next_mwm_title">Метрики Memory Wall</h3>
+                <p data-translate="neuro_next_mwm_body">
+                    Определения метрик, по которым видно проблему: кэш, шина, очереди, простои.
+                </p>
+                <a href="../docs/memory-wall-metrics.html" class="flow-arrow" data-translate="neuro_next_mwm_link">Перейти →</a>
+            </div>
+            <div class="card">
+                <h3 data-translate="neuro_next_edge_title">Ultra-Low Power for Edge AI</h3>
+                <p data-translate="neuro_next_edge_body">
+                    Power gating, детерминизм, бортовые системы - подробно там.
+                </p>
+                <a href="edge-ai.html" class="flow-arrow" data-translate="neuro_next_edge_link">Перейти →</a>
+            </div>
+            <div class="card">
+                <h3 data-translate="neuro_next_whitepaper_title">Whitepaper</h3>
+                <p data-translate="neuro_next_whitepaper_body">
+                    Полная версия «GigaSparse + AX»: сценарии, дорожная карта, риски, открытые вопросы для совместной проработки.
+                </p>
+                <a href="../index.html#contacts" class="flow-arrow" data-translate="neuro_next_whitepaper_link">Запросить →</a>
+            </div>
+        </div>
+
+        <div style="margin-top: 48px; display:flex; gap:16px; flex-wrap:wrap;">
+            <a href="index.html" class="btn-secondary" data-translate="neuro_back_all">← Все примеры</a>
+            <a href="../index.html#contacts" class="btn-primary" data-translate="neuro_cta">Обсудить пилот →</a>
+        </div>
+    </section>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="container footer">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <a href="../index.html" class="logo" style="text-decoration:none;">
+                    <div class="logo-icon" style="width:32px;height:32px;font-size:14px;">G</div>
+                    <span class="logo-text" style="font-size:20px;">Giga<span>Sparse</span></span>
+                </a>
+                <p data-translate="footer_desc">GigaSparse - Fabless IP для AI ускорителей нового поколения.</p>
+            </div>
+            <div class="footer-col">
+                <h4 data-translate="footer_products">Продукты</h4>
+                <ul>
+                    <li><a href="llm-attention.html" data-translate="footer_inference">GigaSparse для LLM Attention</a></li>
+                    <li><a href="neuromorphic.html" style="color:#a78bfa;" data-translate="footer_training">GigaSparse для Нейроморфов</a></li>
+                    <li><a href="edge-ai.html" style="color:#fbbf24;" data-translate="footer_hpc_interconnect">Ultra-Low Power for Edge AI</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4 data-translate="footer_resources">Ресурсы</h4>
+                <ul>
+                    <li><a href="../docs/index.html" data-translate="footer_docs">Документация</a></li>
+                    <li><a href="index.html" data-translate="footer_examples">Примеры</a></li>
+                    <li><a href="https://github.com/" target="_blank" rel="noopener">GitHub</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4 data-translate="footer_company">Компания</h4>
+                <ul>
+                    <li><a href="../about.html" data-translate="footer_about">О нас</a></li>
+                    <li><a href="../team.html" data-translate="footer_team">Команда</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© 2026 GigaSparse. All rights reserved.</span>
+            <div class="footer-bottom-links">
+                <a href="#">Twitter</a>
+                <a href="#">LinkedIn</a>
+                <a href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../assets/js/common.js"></script>
+</body>
+</html>

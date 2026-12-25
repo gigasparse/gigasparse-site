@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>О нас - GigaSparse</title>
+    <meta name="description" content="GigaSparse - Fabless IP для AI ускорителей нового поколения. Аппаратная оркестрация данных: Sparse attention, нейроморфные вычисления, Ultra-Low Power Edge AI." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="assets/css/base.css" />
+</head>
+<body>
+
+    <div class="bg-grid"></div>
+    <div class="glow-orb"></div>
+    <div class="glow-orb"></div>
+
+    <!-- ===== NAVBAR ===== -->
+    <nav class="container">
+        <div class="navbar">
+            <a href="index.html" class="logo">
+                <div class="logo-icon">G</div>
+                <span class="logo-text">Giga<span>Sparse</span></span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="index.html#flows" data-translate="nav_flows">Стадии MVP</a></li>
+                <li><a href="about.html" data-translate="nav_ai">GigaSparse</a></li>
+                <li><a href="docs/index.html" data-translate="nav_docs">Документация</a></li>
+                <li><a href="index.html#contacts" data-translate="nav_contacts">Контакты</a></li>
+                <li><a href="examples/index.html" class="nav-cta" data-translate="nav_examples">Примеры</a></li>
+            </ul>
+            <div class="lang-switcher">
+                <button class="lang-btn active" data-lang="ru" onclick="switchLanguage('ru')">RU</button>
+                <button class="lang-btn" data-lang="en" onclick="switchLanguage('en')">EN</button>
+                <button class="lang-btn" data-lang="zh" onclick="switchLanguage('zh')">中文</button>
+            </div>
+            <button class="hamburger" onclick="toggleMobileMenu()" aria-label="Меню">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+        <div class="mobile-menu" id="mobileMenu">
+            <a href="index.html#flows" data-translate="nav_flows">Стадии MVP</a>
+            <a href="about.html" data-translate="nav_ai">GigaSparse</a>
+            <a href="docs/index.html" data-translate="nav_docs">Документация</a>
+            <a href="index.html#contacts" data-translate="nav_contacts">Контакты</a>
+            <a href="examples/index.html" style="color:#2563eb;font-weight:600;" data-translate="nav_examples">Примеры →</a>
+        </div>
+    </nav>
+
+    <!-- ===== BREADCRUMBS ===== -->
+    <div class="container" style="font-size:13px; color:#64748b; padding-top: 12px;">
+        <a href="index.html" style="color:#64748b; text-decoration:none;" data-translate="breadcrumb_home">Главная</a> /
+        <span style="color:#e5e7eb;">О нас</span>
+    </div>
+
+    <!-- ===== HERO ===== -->
+    <section class="hero container" style="padding-top: 20px;">
+        <div class="hero-badge">
+            <span class="dot"></span>
+            <span data-translate="about_badge">О компании</span>
+        </div>
+        <h1 class="hero-title" style="font-size: clamp(32px, 5vw, 56px);">
+            <span data-translate="about_title">О нас</span>
+        </h1>
+        <p class="hero-subtitle" style="max-width: 820px;" data-translate="about_lead">
+            GigaSparse - это fabless IP для широкого класса AI ускорителей (AI-чипов). Мы разрабатываем аппаратную оркестрацию данных: от Sparse attention до событийных сенсоров.
+        </p>
+    </section>
+
+    <!-- ===== ПОЗИЦИОНИРОВАНИЕ ===== -->
+    <section class="container" style="padding-top: 24px;">
+        <div class="mw-callout mw-callout-definition">
+            <strong data-translate="about_position_title">Куда встраивается GigaSparse.</strong>
+            <span data-translate="about_position_body">
+                IP-блок GigaSparse может быть частью большого AI-ускорителя для LLM и работать с альтернативными вычислительными ядрами, включая VLIW, нейроморфные и фотонные вычислители. Программный стек GigaSparse совместим с PyTorch на уровне MLIR (один из стандартных способов подключения сторонних вычислителей).
+            </span>
+        </div>
+    </section>
+
+    <!-- ===== 1. ЧТО МЫ ДЕЛАЕМ ===== -->
+    <section class="section container" id="what-we-do">
+        <h2 class="section-title"><span class="num">1</span> <span data-translate="about_s1_title">Что мы делаем</span></h2>
+        <p class="section-subtitle" data-translate="about_s1_subtitle">
+            GigaSparse - это fabless IP-блок, который стоит между памятью и вычислителем и организует поток данных до того, как он попадёт в вычислительные ядра.
+        </p>
+
+        <div class="card-grid">
+            <div class="card">
+                <h3 data-translate="about_what1_title">Аппаратная оркестрация данных</h3>
+                <p data-translate="about_what1_body">
+                    GigaSparse фильтрует шум и нули, сортирует адреса, объединяет соседние запросы в длинные транзакции и упаковывает поток в формат вычислителя. Это снимает с вычислительных ядер работу с необработанным потоком.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="about_what2_title">Три Sparse-класса неэффективности</h3>
+                <p data-translate="about_what2_body">
+                    Мы работаем с тремя классами проблем: Core (объём данных), Layout (структура доступа) и Flow (очереди). Для каждого класса у GigaSparse есть свой механизм: фильтрация, сортировка и переупаковка, управление очередями.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="about_what3_title">Три направления применения</h3>
+                <p data-translate="about_what3_body">
+                    GigaSparse для LLM Attention, GigaSparse для Нейроморфов и Ultra-Low Power for Edge AI. Один IP-блок, три сценария применения - от больших языковых моделей до бортовых систем.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="about_what4_title">Fabless IP</h3>
+                <p data-translate="about_what4_body">
+                    Мы не производим кремний. Мы разрабатываем IP-блок, который лицензируется производителям AI-ускорителей и встраивается в их чипы.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== 2. НАШ ПОДХОД ===== -->
+    <section class="section container" id="approach">
+        <h2 class="section-title"><span class="num">2</span> <span data-translate="about_s2_title">Наш подход</span></h2>
+        <p class="section-subtitle" data-translate="about_s2_subtitle">
+            Мы начинаем с симулятора и с FPGA. Это позволяет проверить архитектуру до значительных инвестиций в кремний.
+        </p>
+
+        <div class="card-grid">
+            <div class="card">
+                <h3 data-translate="about_app1_title">Симулятор - первый этап</h3>
+                <p data-translate="about_app1_body">
+                    Co-simulator прогоняет один и тот же workload двумя способами: как его исполняет GPU и как его исполняет модель GigaSparse. Это даёт воспроизводимые метрики до переноса в кремний.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="about_app2_title">Метрики - доказательная база</h3>
+                <p data-translate="about_app2_body">
+                    Мы измеряем Effective Bandwidth, Sparse Hit Rate, Energy/Op, Coalescing Ratio, L1 Conflict Index, MSHR Pressure и Determinism Score. Каждая метрика сопоставляется с конкурентной метрикой GPU.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="about_app3_title">FPGA - следующий этап</h3>
+                <p data-translate="about_app3_body">
+                    После симулятора - FPGA-этап. Там появляются реальная частота, реальная пропускная способность, площадь кристалла и энергопотребление. К этому моменту архитектура уже верифицирована.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="about_app4_title">Открытость к диалогу</h3>
+                <p data-translate="about_app4_body">
+                    Мы готовы обсуждать пилоты, лицензирование и партнёрства. Технические вопросы, лицензирование и партнёрства - отдельные контакты.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== 3. КОНТАКТЫ ===== -->
+    <section class="section container" id="contacts">
+        <h2 class="section-title"><span class="num">3</span> <span data-translate="about_s3_title">Контакты</span></h2>
+        <p class="section-subtitle" data-translate="about_s3_subtitle">
+            Свяжитесь с нами по вопросам технологии, лицензирования и партнёрства.
+        </p>
+
+        <div class="card-grid">
+            <div class="card">
+                <h3 data-translate="contacts_tech_title">Технические вопросы</h3>
+                <p><a href="mailto:tech@gigasparse.com" style="color:#60a5fa; text-decoration:none;">tech@gigasparse.com</a></p>
+            </div>
+            <div class="card">
+                <h3 data-translate="contacts_sales_title">Лицензирование</h3>
+                <p><a href="mailto:sales@gigasparse.com" style="color:#60a5fa; text-decoration:none;">sales@gigasparse.com</a></p>
+            </div>
+            <div class="card">
+                <h3 data-translate="contacts_partners_title">Партнёрства</h3>
+                <p><a href="mailto:partners@gigasparse.com" style="color:#60a5fa; text-decoration:none;">partners@gigasparse.com</a></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== НАВИГАЦИЯ ===== -->
+    <section class="container" style="padding: 24px 0 80px;">
+        <div style="display:flex; gap:16px; flex-wrap:wrap;">
+            <a href="index.html" class="btn-secondary" data-translate="about_back_home">← На главную</a>
+            <a href="team.html" class="btn-primary" data-translate="about_next_team">Команда →</a>
+        </div>
+    </section>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="container footer">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <a href="index.html" class="logo" style="text-decoration:none;">
+                    <div class="logo-icon" style="width:32px;height:32px;font-size:14px;">G</div>
+                    <span class="logo-text" style="font-size:20px;">Giga<span>Sparse</span></span>
+                </a>
+                <p data-translate="footer_desc">GigaSparse - Fabless IP для AI ускорителей нового поколения.</p>
+            </div>
+            <div class="footer-col">
+                <h4 data-translate="footer_products">Продукты</h4>
+                <ul>
+                    <li><a href="examples/llm-attention.html" data-translate="footer_inference">GigaSparse для LLM Attention</a></li>
+                    <li><a href="examples/neuromorphic.html" style="color:#a78bfa;" data-translate="footer_training">GigaSparse для Нейроморфов</a></li>
+                    <li><a href="examples/edge-ai.html" style="color:#fbbf24;" data-translate="footer_hpc_interconnect">Ultra-Low Power for Edge AI</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4 data-translate="footer_resources">Ресурсы</h4>
+                <ul>
+                    <li><a href="docs/index.html" data-translate="footer_docs">Документация</a></li>
+                    <li><a href="examples/index.html" data-translate="footer_examples">Примеры</a></li>
+                    <li><a href="https://github.com/" target="_blank" rel="noopener">GitHub</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4 data-translate="footer_company">Компания</h4>
+                <ul>
+                    <li><a href="about.html" data-translate="footer_about">О нас</a></li>
+                    <li><a href="team.html" data-translate="footer_team">Команда</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© 2026 GigaSparse. All rights reserved.</span>
+            <div class="footer-bottom-links">
+                <a href="#">Twitter</a>
+                <a href="#">LinkedIn</a>
+                <a href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="assets/js/common.js"></script>
+</body>
+</html>

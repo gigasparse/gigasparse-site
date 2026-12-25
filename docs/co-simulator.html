@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sparse.Co-Simulator - Документация GigaSparse</title>
+    <meta name="description" content="Sparse.Co-Simulator - программная модель GigaSparse: зачем нужен симулятор, что моделируется, какие гипотезы проверяются и какие метрики получаем до переноса в кремний." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../assets/css/base.css" />
+</head>
+<body>
+
+    <div class="bg-grid"></div>
+    <div class="glow-orb"></div>
+    <div class="glow-orb"></div>
+
+    <!-- ===== NAVBAR ===== -->
+    <nav class="container">
+        <div class="navbar">
+            <a href="../index.html" class="logo">
+                <div class="logo-icon">G</div>
+                <span class="logo-text">Giga<span>Sparse</span></span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="../index.html" data-translate="nav_home">Главная</a></li>
+                <li><a href="../examples/index.html" data-translate="nav_examples">Примеры</a></li>
+                <li><a href="index.html" data-translate="nav_docs_back">← Документация</a></li>
+            </ul>
+            <div class="lang-switcher">
+                <button class="lang-btn active" data-lang="ru" onclick="switchLanguage('ru')">RU</button>
+                <button class="lang-btn" data-lang="en" onclick="switchLanguage('en')">EN</button>
+                <button class="lang-btn" data-lang="zh" onclick="switchLanguage('zh')">中文</button>
+            </div>
+            <button class="hamburger" onclick="toggleMobileMenu()" aria-label="Меню">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+        <div class="mobile-menu" id="mobileMenu">
+            <a href="../index.html" data-translate="nav_home">Главная</a>
+            <a href="../examples/index.html" data-translate="nav_examples">Примеры</a>
+            <a href="index.html" data-translate="nav_docs_back">← Документация</a>
+        </div>
+    </nav>
+
+    <!-- ===== BREADCRUMBS ===== -->
+    <div class="container" style="font-size:13px; color:#64748b; padding-top: 12px;">
+        <a href="../index.html" style="color:#64748b; text-decoration:none;" data-translate="breadcrumb_home">Главная</a> /
+        <a href="index.html" style="color:#64748b; text-decoration:none;" data-translate="breadcrumb_docs">Документация</a> /
+        <span style="color:#e5e7eb;">Sparse.Co-Simulator</span>
+    </div>
+
+    <!-- ===== HERO + ЛИД + БАННЕР ===== -->
+    <section class="hero container" style="padding-top: 20px;">
+        <div class="hero-badge">
+            <span class="dot"></span>
+            <span data-translate="doc_cs_badge">Документация · 2.3</span>
+        </div>
+        <h1 class="hero-title" style="font-size: clamp(32px, 5vw, 56px);">
+            Sparse.<span class="highlight">Co-Simulator</span>
+        </h1>
+        <p class="hero-subtitle" style="max-width: 820px;" data-translate="doc_cs_hero_subtitle">
+            Программная модель GigaSparse: зачем нужен симулятор, что моделируется, какие гипотезы проверяются и какие метрики получаем до переноса в кремний.
+        </p>
+
+        <div class="mw-banner" style="margin-top: 24px;">
+            <div class="mw-banner-icon">ℹ️</div>
+            <div>
+                <strong data-translate="doc_cs_banner_title">Роль симулятора в дизайне чипа.</strong>
+                <span data-translate="doc_cs_banner_body">
+                    Симулятор должен служить доказательной базой, что план архитектуры GigaSparse сработает: сортировка повышает утилизацию шины, фильтрация снижает нагрузку на вычислитель, поведение системы детерминировано. Симулятор не показывает реальной частоты, реальной пропускной способности в ГБ/с, площади кристалла и энергопотребления - эти параметры появятся на FPGA-этапе.
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== IN-PAGE TOC ===== -->
+    <div class="container">
+        <div class="lp-toc">
+            <a href="#why" data-translate="doc_cs_toc_why">Зачем нужен симулятор</a>
+            <a href="#what" data-translate="doc_cs_toc_what">Что моделируется</a>
+            <a href="#hypotheses" data-translate="doc_cs_toc_hypotheses">Какие гипотезы проверяются</a>
+            <a href="#metrics" data-translate="doc_cs_toc_metrics">Какие метрики получаем</a>
+            <a href="#limits" data-translate="doc_cs_toc_limits">Что симулятор не доказывает</a>
+            <a href="#value" data-translate="doc_cs_toc_value">Что это даёт для проекта</a>
+        </div>
+    </div>
+
+    <!-- ===== 1. ЗАЧЕМ НУЖЕН СИМУЛЯТОР ===== -->
+    <section class="section container" id="why">
+        <h2 class="section-title"><span class="num">1</span> <span data-translate="doc_cs_s1">Зачем нужен симулятор</span></h2>
+        <p class="section-subtitle" data-translate="doc_cs_s1_subtitle">
+            Создание кремниевого чипа - дорогой и долгий процесс. Ошибка, найденная на этапе проектирования, стоит дней; та же ошибка, найденная после запуска производства чипа, стоит месяцев и миллионов $.
+        </p>
+
+        <div class="card-grid">
+            <div class="card">
+                <h3 data-translate="doc_cs_why1_title">Проверить идею до вложений</h3>
+                <p data-translate="doc_cs_why1_body">
+                    Симулятор позволяет проверить архитектурные решения до того, как они попадут в кремний. Если модель показывает выигрыш, архитектура действительно даёт выигрыш. Если модель показывает проблему, её можно исправить на этапе проектирования, а не после производства.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="doc_cs_why2_title">Ответить на главные вопросы</h3>
+                <p data-translate="doc_cs_why2_body">
+                    Работает ли предложенный механизм так, как мы ожидаем? Даёт ли он выигрыш по сравнению с существующими подходами? Воспроизводимо ли поведение системы от запуска к запуску? Можно ли масштабировать архитектуру на большие объёмы данных? Симулятор отвечает на каждый из этих вопросов при помощи измеримых метрик.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="doc_cs_why3_title">Зафиксировать формат взаимодействия</h3>
+                <p data-translate="doc_cs_why3_body">
+                    Симулятор точно определяет, как блок взаимодействует с памятью и вычислителем: формат данных, время отклика, поведение при перегрузке. Этот формат становится основой для следующего этапа, когда та же логика переносится в кремний.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="doc_cs_why4_title">Показать результат партнёру</h3>
+                <p data-translate="doc_cs_why4_body">
+                    Таблица метрик, полученная на симуляторе, - это воспроизводимый результат, который можно проверить и перепроверить. Инвестор и партнёр видят таблицу метрик, а не обещания.
+                </p>
+            </div>
+        </div>
+
+        <div class="mw-callout mw-callout-definition" style="margin-top:24px;">
+            <strong data-translate="doc_cs_s1_conclusion_title">Почему это важно.</strong>
+            <span data-translate="doc_cs_s1_conclusion_body">
+                Симулятор - это точная модель, которая считает каждый такт, каждую транзакцию к памяти, каждое обращение к вычислительному блоку.
+            </span>
+        </div>
+    </section>
+
+    <!-- ===== 2. ЧТО МОДЕЛИРУЕТСЯ ===== -->
+    <section class="section container" id="what">
+        <h2 class="section-title"><span class="num">2</span> <span data-translate="doc_cs_s2">Что моделируется</span></h2>
+        <p class="section-subtitle" data-translate="doc_cs_s2_subtitle">
+            На этапе симуляции мы строим три модели.
+        </p>
+
+        <div class="card-grid">
+            <div class="card">
+                <h3 data-translate="doc_cs_arch1_title">Модель памяти</h3>
+                <p data-translate="doc_cs_arch1_body">
+                    Воспроизводит поведение внешней памяти: задержку доступа, стоимость транзакции, конфликты при обращении к разным банкам памяти, попадания и промахи по строкам. Именно эта модель показывает, где возникает Memory Wall и насколько эффективно его можно обойти.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="doc_cs_arch2_title">Модель блока GigaSparse</h3>
+                <p data-translate="doc_cs_arch2_body">
+                    Конечный автомат, который такт за тактом выполняет: читает список индексов, сортирует адреса, объединяет соседние обращения в крупные транзакции, фильтрует нерелевантные элементы, записывает результат в буфер. Каждое состояние автомата имеет фиксированное время выполнения, что делает поведение системы предсказуемым.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="doc_cs_arch3_title">Эталонная модель</h3>
+                <p data-translate="doc_cs_arch3_body">
+                    Программная реализация того же алгоритма на языке высокого уровня, которая служит «линейкой» для проверки. Если модель GigaSparse и эталонная модель на одних и тех же входных данных дают одинаковый результат, значит блок работает корректно.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="doc_cs_arch4_title">Тестовый стенд</h3>
+                <p data-translate="doc_cs_arch4_body">
+                    Обвязка, которая подаёт данные в модель, снимает метрики, сравнивает результаты и формирует отчёт. Стенд позволяет проводить эксперименты A/B: одна и та же нагрузка, разные режимы доступа к памяти.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== 3. КАКИЕ ГИПОТЕЗЫ ПРОВЕРЯЮТСЯ ===== -->
+    <section class="section container" id="hypotheses">
+        <h2 class="section-title"><span class="num">3</span> <span data-translate="doc_cs_s3">Какие гипотезы проверяются</span></h2>
+        <p class="section-subtitle" data-translate="doc_cs_s3_subtitle">
+            На этапе симуляции мы проверяем четыре ключевые гипотезы. Каждая отвечает на ключевой вопрос об архитектуре.
+        </p>
+
+        <div class="card-grid">
+            <div class="card">
+                <h3 data-translate="doc_cs_hyp1_title">Гипотеза 1: сортировка повышает утилизацию шины</h3>
+                <p data-translate="doc_cs_hyp1_body">
+                    Без сортировки каждое обращение к памяти - это отдельная мелкая транзакция, и шина используется на малую долю своей потенциальной пропускной способности. С сортировкой соседние адреса объединяются в крупные транзакции, и утилизация растёт в разы. Симулятор позволяет измерить этот рост точно и воспроизводимо.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="doc_cs_hyp2_title">Гипотеза 2: фильтрация снижает нагрузку</h3>
+                <p data-translate="doc_cs_hyp2_body">
+                    Аппаратный фильтр блокирует запись ненужных элементов ещё до обращения к памяти. Вычислитель получает плотный поток данных, а не разреженный с пропусками. Симулятор показывает, насколько это снижает число транзакций и повышает загрузку вычислительных блоков.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="doc_cs_hyp3_title">Гипотеза 3: поведение детерминировано</h3>
+                <p data-translate="doc_cs_hyp3_body">
+                    В отличие от универсальных процессоров с кэшами и динамическим планированием, наш блок - конечный автомат с фиксированным временем каждого состояния. Симулятор проверяет это, запуская модель сто раз на одних и тех же данных: если все сто запусков дают идентичный результат, детерминизм доказан.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="doc_cs_hyp4_title">Гипотеза 4: архитектура масштабируется</h3>
+                <p data-translate="doc_cs_hyp4_body">
+                    Контексты в миллион токенов - это реальность современных языковых моделей. Симулятор позволяет проверить, как поведёт себя архитектура при обработке таких объёмов: хватит ли локальной памяти, не станет ли сортировка узким местом, как организовать потоковую обработку батчами.
+                </p>
+            </div>
+        </div>
+
+        <div class="mw-callout mw-callout-example" style="margin-top:24px;">
+            <strong data-translate="doc_cs_s3_conclusion_title">Как проверяем.</strong>
+            <span data-translate="doc_cs_s3_conclusion_body">
+                Один и тот же набор данных подаётся в модель дважды: в режиме без оптимизации (точка A) и в режиме с оптимизацией (точка C). Точка A - прямая подача данных в вычислитель; точка C - подача через тракт с GigaSparse. Разница между точками A и C - это и есть доказательство гипотезы. Стенд фиксирует метрики в обоих режимах и формирует таблицу.
+            </span>
+        </div>
+    </section>
+
+    <!-- ===== 4. КАКИЕ МЕТРИКИ ПОЛУЧАЕМ ===== -->
+    <section class="section container" id="metrics">
+        <h2 class="section-title"><span class="num">4</span> <span data-translate="doc_cs_s4">Какие метрики получаем</span></h2>
+        <p class="section-subtitle" data-translate="doc_cs_s4_subtitle">
+            Симулятор выдаёт набор измеримых метрик, каждая из которых отвечает на ключевой вопрос об архитектуре.
+        </p>
+
+        <div class="lp-table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th data-translate="doc_cs_met_th_metric">Метрика</th>
+                        <th data-translate="doc_cs_met_th_what">Что показывает</th>
+                        <th data-translate="doc_cs_met_th_strength">Сила доказательства</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Утилизация шины памяти</strong></td>
+                        <td data-translate="doc_cs_met1_body">Насколько полно используется пропускная способность памяти. Без оптимизации это значение низкое, с оптимизацией - высокое. Оптимизация здесь - это применение GigaSparse: сортировка адресов и объединение транзакций.</td>
+                        <td><span class="lp-tag m">сильная</span> (относительная разница A/C устойчива к параметрам модели)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Число конфликтов памяти</strong></td>
+                        <td data-translate="doc_cs_met2_body">Насколько часто обращения к памяти мешают друг другу. Сортировка адресов снижает это число.</td>
+                        <td><span class="lp-tag m">сильная</span> (прямое следствие сортировки)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Эффективность транзакций</strong></td>
+                        <td data-translate="doc_cs_met3_body">Какая доля переданных данных была полезной. Чем выше это значение, тем меньше энергии тратится впустую.</td>
+                        <td><span class="lp-tag m">сильная</span> (измеряется на выходе объединителя запросов)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Стоимость сортировки</strong></td>
+                        <td data-translate="doc_cs_met4_body">Сколько тактов тратится на саму сортировку. Сортировка должна быть оправдана: если она стоит больше, чем экономит, архитектура теряет смысл.</td>
+                        <td><span class="lp-tag c">средняя</span> (зависит от реализации сортировщика)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Стабильность задержки</strong></td>
+                        <td data-translate="doc_cs_met5_body">Насколько стабильно время отклика от запуска к запуску. Для систем реального времени это критически важная метрика.</td>
+                        <td><span class="lp-tag m">сильная</span> (свойство cycle-accurate модели)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="mw-callout mw-callout-example" style="margin-top:24px;">
+            <strong data-translate="doc_cs_s4_conclusion_title">Вывод из таблицы.</strong>
+            <span data-translate="doc_cs_s4_conclusion_body">
+                Четыре метрики из пяти - сильные: они не зависят от калибровки модели памяти и проверяются логически. Одна - средняя: она зависит от реализации конкретного блока, но порядок величины сохраняется. Для доказательства плана архитектуры этого достаточно.
+            </span>
+        </div>
+    </section>
+
+    <!-- ===== 5. ЧТО СИМУЛЯТОР НЕ ДОКАЗЫВАЕТ ===== -->
+    <section class="section container" id="limits">
+        <h2 class="section-title"><span class="num">5</span> <span data-translate="doc_cs_s5">Что симулятор не доказывает</span></h2>
+        <p class="section-subtitle" data-translate="doc_cs_s5_subtitle">
+            Здесь перечислено, что остаётся за пределами симулятора и появляется только на следующем этапе.
+        </p>
+
+        <div class="lp-table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th data-translate="doc_cs_lim_th_what">Что не доказывает</th>
+                        <th data-translate="doc_cs_lim_th_why">Почему</th>
+                        <th data-translate="doc_cs_lim_th_where">Где закрывается</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Реальную частоту</strong></td>
+                        <td data-translate="doc_cs_lim1_why">Симулятор работает в «тактах», а не в наносекундах.</td>
+                        <td data-translate="doc_cs_lim1_where">FPGA-этап</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Реальную пропускную способность</strong></td>
+                        <td data-translate="doc_cs_lim2_why">Модель памяти использует заданные параметры.</td>
+                        <td data-translate="doc_cs_lim2_where">FPGA-этап</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Площадь кристалла</strong></td>
+                        <td data-translate="doc_cs_lim3_why">Модель не синтезируется в кремний.</td>
+                        <td data-translate="doc_cs_lim3_where">FPGA-этап</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Энергопотребление</strong></td>
+                        <td data-translate="doc_cs_lim4_why">Энергия не моделируется в симуляторе.</td>
+                        <td data-translate="doc_cs_lim4_where">FPGA-этап, измерение мощности</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Поведение на реальных весах модели</strong></td>
+                        <td data-translate="doc_cs_lim5_why">Используются синтетические или трассировочные данные.</td>
+                        <td data-translate="doc_cs_lim5_where">FPGA-этап, реальные трейсы</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="mw-callout mw-callout-honest" style="margin-top:24px;">
+            <strong data-translate="doc_cs_s5_conclusion_title">Почему это корректно.</strong>
+            <span data-translate="doc_cs_s5_conclusion_body">
+                Симулятор доказывает план архитектуры GigaSparse, а не конкретные параметры кремния. На этапе проектирования важно понять, работает ли идея, а не измерить её в наносекундах. Конкретные параметры появятся на FPGA-этапе, и к тому моменту архитектура уже будет верифицирована.
+            </span>
+        </div>
+    </section>
+
+    <!-- ===== 6. ЧТО ЭТО ДАЁТ ДЛЯ ПРОЕКТА ===== -->
+    <section class="section container" id="value">
+        <h2 class="section-title"><span class="num">6</span> <span data-translate="doc_cs_s6">Что это даёт для проекта</span></h2>
+        <p class="section-subtitle" data-translate="doc_cs_s6_subtitle">
+            Этап симуляции проверяет идею до вложений и фиксирует формат данных для следующего этапа.
+        </p>
+
+        <div class="card-grid">
+            <div class="card">
+                <h3 data-translate="doc_cs_val1_title">Проверка до вложений</h3>
+                <p data-translate="doc_cs_val1_body">
+                    Если симулятор показывает, что архитектура работает, мы переходим к следующему этапу - переносу на FPGA. Если симулятор показывает проблему, мы исправляем её на этапе проектирования, а не после производства.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="doc_cs_val2_title">Проверяемые метрики</h3>
+                <p data-translate="doc_cs_val2_body">
+                    Таблица метрик, полученная на симуляторе, - это результат, который можно перепроверить. Инвестор и партнёр могут проверить его и перепроверить.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="doc_cs_val3_title">Формат данных</h3>
+                <p data-translate="doc_cs_val3_body">
+                    Симулятор фиксирует, как блок взаимодействует с памятью и вычислителем: формат данных, время отклика, поведение при перегрузке. Этот формат становится основой для FPGA-этапа.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="doc_cs_val4_title">Раннее обнаружение ошибок</h3>
+                <p data-translate="doc_cs_val4_body">
+                    Каждая гипотеза, проверенная на симуляторе, снижает риск ошибки на следующих этапах. К моменту переноса в кремний архитектура уже верифицирована и не содержит сюрпризов.
+                </p>
+            </div>
+        </div>
+
+        <div class="mw-callout mw-callout-definition" style="margin-top:24px;">
+            <strong data-translate="doc_cs_s6_conclusion_title">Итог.</strong>
+            <span data-translate="doc_cs_s6_conclusion_body">
+                Этап симуляции - это основа всего проекта. Мы строим точную поведенческую модель будущего блока, проверяем на ней ключевые гипотезы, измеряем метрики и фиксируем формат данных. Результат этапа - воспроизводимая таблица метрик, которая доказывает работоспособность архитектуры до того, как она попадёт в кремний.
+            </span>
+        </div>
+    </section>
+
+    <!-- ===== НАВИГАЦИЯ ===== -->
+    <section class="container" style="padding: 24px 0 80px;">
+        <div style="display:flex; gap:16px; flex-wrap:wrap;">
+            <a href="memory-wall-metrics.html" class="btn-secondary" data-translate="doc_back_mwm">← Метрики Memory Wall</a>
+            <a href="co-simulator-metrics.html" class="btn-primary" data-translate="doc_next_csm">GigaSparse - МЕТРИКИ →</a>
+        </div>
+    </section>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="container footer">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <a href="../index.html" class="logo" style="text-decoration:none;">
+                    <div class="logo-icon" style="width:32px;height:32px;font-size:14px;">G</div>
+                    <span class="logo-text" style="font-size:20px;">Giga<span>Sparse</span></span>
+                </a>
+                <p data-translate="footer_desc">GigaSparse - Fabless IP для AI ускорителей нового поколения.</p>
+            </div>
+            <div class="footer-col">
+                <h4 data-translate="footer_products">Продукты</h4>
+                <ul>
+                    <li><a href="../examples/llm-attention.html" data-translate="footer_inference">GigaSparse для LLM Attention</a></li>
+                    <li><a href="../examples/neuromorphic.html" style="color:#a78bfa;" data-translate="footer_training">GigaSparse для Нейроморфов</a></li>
+                    <li><a href="../examples/edge-ai.html" style="color:#fbbf24;" data-translate="footer_hpc_interconnect">Ultra-Low Power for Edge AI</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4 data-translate="footer_resources">Ресурсы</h4>
+                <ul>
+                    <li><a href="index.html" data-translate="footer_docs">Документация</a></li>
+                    <li><a href="../examples/index.html" data-translate="footer_examples">Примеры</a></li>
+                    <li><a href="https://github.com/" target="_blank" rel="noopener">GitHub</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4 data-translate="footer_company">Компания</h4>
+                <ul>
+                    <li><a href="../about.html" data-translate="footer_about">О нас</a></li>
+                    <li><a href="../team.html" data-translate="footer_team">Команда</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© 2026 GigaSparse. All rights reserved.</span>
+            <div class="footer-bottom-links">
+                <a href="#">Twitter</a>
+                <a href="#">LinkedIn</a>
+                <a href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../assets/js/common.js"></script>
+</body>
+</html>

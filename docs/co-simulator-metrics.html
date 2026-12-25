@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GigaSparse - Метрики и сопоставление с GPU - Документация GigaSparse</title>
+    <meta name="description" content="Что измеряет сам GigaSparse и как эти измерения соотносятся с метриками GPU. Карта Sparse-класс → механизм, описания метрик, ограничения сопоставления." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../assets/css/base.css" />
+</head>
+<body>
+
+    <div class="bg-grid"></div>
+    <div class="glow-orb"></div>
+    <div class="glow-orb"></div>
+
+    <!-- ===== NAVBAR ===== -->
+    <nav class="container">
+        <div class="navbar">
+            <a href="../index.html" class="logo">
+                <div class="logo-icon">G</div>
+                <span class="logo-text">Giga<span>Sparse</span></span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="../index.html" data-translate="nav_home">Главная</a></li>
+                <li><a href="../examples/index.html" data-translate="nav_examples">Примеры</a></li>
+                <li><a href="index.html" data-translate="nav_docs_back">← Документация</a></li>
+            </ul>
+            <div class="lang-switcher">
+                <button class="lang-btn active" data-lang="ru" onclick="switchLanguage('ru')">RU</button>
+                <button class="lang-btn" data-lang="en" onclick="switchLanguage('en')">EN</button>
+                <button class="lang-btn" data-lang="zh" onclick="switchLanguage('zh')">中文</button>
+            </div>
+            <button class="hamburger" onclick="toggleMobileMenu()" aria-label="Меню">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+        <div class="mobile-menu" id="mobileMenu">
+            <a href="../index.html" data-translate="nav_home">Главная</a>
+            <a href="../examples/index.html" data-translate="nav_examples">Примеры</a>
+            <a href="index.html" data-translate="nav_docs_back">← Документация</a>
+        </div>
+    </nav>
+
+    <!-- ===== BREADCRUMBS ===== -->
+    <div class="container" style="font-size:13px; color:#64748b; padding-top: 12px;">
+        <a href="../index.html" style="color:#64748b; text-decoration:none;" data-translate="breadcrumb_home">Главная</a> /
+        <a href="index.html" style="color:#64748b; text-decoration:none;" data-translate="breadcrumb_docs">Документация</a> /
+        <span style="color:#e5e7eb;">GigaSparse - Метрики</span>
+    </div>
+
+    <!-- ===== HERO + ЛИД + БАННЕР ===== -->
+    <section class="hero container" style="padding-top: 20px;">
+        <div class="hero-badge">
+            <span class="dot"></span>
+            <span data-translate="doc_csm_badge">Документация · 2.4</span>
+        </div>
+        <h1 class="hero-title" style="font-size: clamp(32px, 5vw, 56px);">
+            GigaSparse - <span class="highlight">метрики и сопоставление с GPU</span>
+        </h1>
+        <p class="hero-subtitle" style="max-width: 820px;" data-translate="csm_lead">
+            Co-simulator прогоняет один и тот же workload двумя способами: как его исполняет GPU (по SASS-трейсам) и как его исполняет модель GigaSparse (конечный автомат, сортировка, объединение запросов, фильтр). Эта страница объясняет способ демонстрации результатов. Сами результаты - массив экспериментов - появятся в Sparse Dashboard. Значения в примерах взяты из демонстрационных прогонов симулятора.
+        </p>
+
+        <div class="mw-banner" style="margin-top: 24px;">
+            <div class="mw-banner-icon">ℹ️</div>
+            <div>
+                <strong data-translate="csm_banner_title">Примеры из симулятора</strong>
+                <span data-translate="csm_banner_body">
+                    иллюстрируют порядок величин и способ чтения метрик. Полный массив экспериментов по ядрам, алгоритмам и платформам будет опубликован на странице Sparse Dashboard.
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== IN-PAGE TOC ===== -->
+    <div class="container">
+        <div class="lp-toc">
+            <a href="#scheme" data-translate="csm_toc_scheme">Перед чтением</a>
+            <a href="#three-classes" data-translate="csm_toc_three">Три Sparse-класса</a>
+            <a href="#class-map" data-translate="csm_toc_map">Sparse-класс → механизм</a>
+            <a href="#layout-detail" data-translate="csm_toc_layout">Механизм Layout</a>
+            <a href="#passports" data-translate="csm_toc_passports">Метрики GigaSparse</a>
+            <a href="#mapping" data-translate="csm_toc_mapping">Сопоставление с GPU</a>
+            <a href="#matrix" data-translate="csm_toc_matrix">Матрица: пример</a>
+            <a href="#next" data-translate="csm_toc_next">Куда дальше</a>
+        </div>
+    </div>
+
+    <!-- ===== ПРЕДИСЛОВИЕ: СХЕМА ===== -->
+    <section class="section container" id="scheme" style="padding-top: 40px;">
+        <div class="mw-intro-label" data-translate="mwm_preface_label">Перед чтением</div>
+        <h2 class="section-title" style="margin-bottom: 8px;">
+            <span data-translate="csm_s1_title">Co-simulator - визуализация</span>
+        </h2>
+        <p class="section-subtitle" data-translate="csm_s1_subtitle">
+            Один и тот же workload симулируется двумя способами. Мы сравниваем один и тот же workload с GigaSparse и без GigaSparse.
+        </p>
+
+        <div class="lp-table-wrap" style="margin-top: 16px; padding: 24px;">
+            <div style="display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px; align-items: center; min-width: 640px;">
+                <div style="background: rgba(248,113,113,0.08); border: 1px solid rgba(248,113,113,0.3); border-radius: 14px; padding: 16px; text-align: center;">
+                    <div style="font-size: 13px; color: #f87171; font-weight: 700; margin-bottom: 6px;" data-translate="csm_scheme_left_title">Как есть</div>
+                    <div style="font-size: 14px; color: #e5e7eb;" data-translate="csm_scheme_left_body">Accel-Sim → метрики GPU</div>
+                </div>
+                <div style="font-size: 24px; color: #64748b;">⇄</div>
+                <div style="background: rgba(34,197,94,0.08); border: 1px solid rgba(34,197,94,0.3); border-radius: 14px; padding: 16px; text-align: center;">
+                    <div style="font-size: 13px; color: #22c55e; font-weight: 700; margin-bottom: 6px;" data-translate="csm_scheme_right_title">С GigaSparse</div>
+                    <div style="font-size: 14px; color: #e5e7eb;" data-translate="csm_scheme_right_body">Модель GigaSparse → метрики GigaSparse</div>
+                </div>
+            </div>
+            <div style="text-align: center; margin-top: 16px; font-size: 13px; color: #94a3b8;" data-translate="csm_scheme_bottom">
+                Сравнение: транзакции, остановки конвейера, детерминизм, энергия
+            </div>
+        </div>
+
+        <div class="card-grid" style="margin-top: 20px;">
+            <div class="card">
+                <h3 data-translate="csm_scheme_b1_title">Что фиксируется на GPU</h3>
+                <p data-translate="csm_scheme_b1_body">Транзакции к кэшу L2 и к DRAM, промахи, отказы MSHR (очереди промахов), остановки конвейера, загрузка вычислительных блоков, потребление энергии по модели AccelWattch.</p>
+            </div>
+            <div class="card">
+                <h3 data-translate="csm_scheme_b2_title">Что фиксируется в GigaSparse</h3>
+                <p data-translate="csm_scheme_b2_body">Модельные метрики: сколько байт реально доставлено после фильтрации, насколько упорядочен поток, какая нагрузка на очереди, какая задержка.</p>
+            </div>
+            <div class="card">
+                <h3 data-translate="csm_scheme_b3_title">Что мы будем считать выигрышем</h3>
+                <p data-translate="csm_scheme_b3_body">Выигрыш фиксируется только если выполнено хотя бы одно из условий, перечисленных в блоке ниже.</p>
+            </div>
+        </div>
+
+        <div class="mw-callout mw-callout-example" style="margin-top:16px;">
+            <strong data-translate="csm_win_title">Что мы будем считать выигрышем.</strong>
+            <span data-translate="csm_win_body">
+                Сравнение идет в пользу GigaSparse, если выполнено хотя бы одно из условий:
+                меньше транзакций при том же полезном объёме данных;
+                ниже доля остановок конвейера из-за нерегулярного доступа или отказов MSHR;
+                выше Effective Bandwidth или Sparse Hit Rate;
+                ниже разброс задержки между прогонами (Determinism Score ближе к нулю).
+                Условие «меньше транзакций при том же полезном объёме» относится к целевому подслучаю Core - разреженным данным. На плотных данных (плотные GEMM) фильтровать нечего, и это условие не выполняется.
+            </span>
+        </div>
+    </section>
+
+    <!-- ===== 1. ТРИ SPARSE-КЛАССА ===== -->
+    <section class="section container" id="three-classes">
+        <h2 class="section-title"><span class="num">1</span> <span data-translate="csm_s2_title">Три Sparse-класса неэффективности</span></h2>
+        <p class="section-subtitle" data-translate="csm_s2_subtitle">
+            Три Sparse-класса неэффективности - это разные аспекты одной проблемы Sparse-вычислений, и у каждого - свой механизм оптимизаций. Здесь показано, как каждый из них проявляется на GPU и какой механизм GigaSparse к нему применяется. <strong>Sparse-класс Core внутри разделяется на два подслучая:</strong> разреженные данные (целевой) и плотные данные (контрольный).
+        </p>
+
+        <div class="lp-table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th data-translate="csm_class_th_class">Sparse-класс</th>
+                        <th data-translate="csm_class_th_question">Вопрос Sparse-класса</th>
+                        <th data-translate="csm_class_th_symptom">Проблема на GPU</th>
+                        <th data-translate="csm_class_th_mechanism">Механизм GigaSparse</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="lp-tag o">Core (объём данных)</span> <span style="font-size:11px; color:#64748b;">- разреженные данные (целевой)</span></td>
+                        <td data-translate="csm_class_core_question">Сколько данных мы перемещаем и нельзя ли перемещать меньше?</td>
+                        <td data-translate="csm_class_core_symptom">Высокий L2_BW и DRAM-трафик на разреженных данных (Sparse Attention, разреженные веса).</td>
+                        <td data-translate="csm_class_core_mechanism">Фильтрация нулей, компактизация, сжатие масок.</td>
+                    </tr>
+                    <tr>
+                        <td><span class="lp-tag o">Core (объём данных)</span> <span style="font-size:11px; color:#64748b;">- плотные данные (контрольный)</span></td>
+                        <td data-translate="csm_class_core_dense_question">Сколько данных мы перемещаем и нельзя ли перемещать меньше?</td>
+                        <td data-translate="csm_class_core_dense_symptom">Высокий L2_BW и DRAM-трафик при регулярном паттерне доступа (CUDA-ядро nvjet: 22,36 млн чтений). Фильтровать нечего.</td>
+                        <td data-translate="csm_class_core_dense_mechanism"><em>Не применяется (эталон объёма данных).</em></td>
+                    </tr>
+                    <tr>
+                        <td><span class="lp-tag c">Layout (структура)</span></td>
+                        <td data-translate="csm_class_layout_question">Насколько удобно данные расположены для чтения?</td>
+                        <td data-translate="csm_class_layout_symptom">Конфликты банков памяти GPU/NPU (1,48 млн у CUDA-ядра act_and_mul при 0 у CUDA-ядра nvjet), низкий hit rate при высокой occupancy.</td>
+                        <td data-translate="csm_class_layout_mechanism">Переупаковка, выравнивание, блочные раскладки.</td>
+                    </tr>
+                    <tr>
+                        <td><span class="lp-tag m">Flow (очереди)</span></td>
+                        <td data-translate="csm_class_flow_question">Успевает ли система обслуживать запросы без отказов?</td>
+                        <td data-translate="csm_class_flow_symptom">Отказы MSHR 1,68 млн, остановки конвейера scoreboard 169 млн циклов.</td>
+                        <td data-translate="csm_class_flow_mechanism">Предварительная сортировка, дедупликация, подача запросов пакетами.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="mw-callout mw-callout-honest" style="margin-top:20px;">
+            <strong data-translate="csm_honest_title">Что важно учитывать.</strong>
+            <span data-translate="csm_honest_body">
+                Три Sparse-класса не одинаково значимы на практике. Sparse-класс Core даёт прямую ценность <strong>на разреженных данных</strong>: меньше данных - быстрее выполнение. На плотных данных (плотные GEMM) Core - контрольный подслучай, и GigaSparse не даёт выигрыша. Случай Layout можно частично улучшить программно (переупаковка в vLLM). Flow - наиболее сложный случай: управление очередями часто уже оптимизировано в самом железе, и вмешательство извне может дать лишь небольшой выигрыш.
+            </span>
+        </div>
+    </section>
+
+    <!-- ===== 2. КАРТА: SPARSE-КЛАСС → МЕХАНИЗМ ===== -->
+    <section class="section container" id="class-map" style="padding-top: 32px;">
+        <h2 class="section-title"><span class="num">2</span> <span data-translate="csm_map_title">Карта: Sparse-класс → механизм GigaSparse</span></h2>
+        <p class="section-subtitle" data-translate="csm_map_subtitle">
+            <strong>Связка GPU метрик и механизмов GigaSparse:</strong> суть проблемы, к какому Sparse-классу она относится и какой механизм GigaSparse потенциально сможет её решить. <strong>Core внутри разделяется на два подслучая:</strong> разреженные данные (целевой - фильтрация нулей и компактизация дают выигрыш) и плотные данные (контрольный - эталон объёма данных, GigaSparse это не адресует).
+        </p>
+
+        <div class="lp-table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th data-translate="csm_map_th_class">Sparse-класс</th>
+                        <th data-translate="csm_map_th_symptom">Основная проблема</th>
+                        <th data-translate="csm_map_th_mechanism">Механизм GigaSparse</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="lp-tag o">Core</span> <span style="font-size:11px; color:#64748b;">(разреженные данные - целевой подслучай)</span></td>
+                        <td data-translate="csm_map_core_symptom">Много разреженных данных: большие Sparse-тензоры, разреженные веса, длинные последовательности с разреженным вниманием. Высокий L2_BW и DRAM-трафик.</td>
+                        <td data-translate="csm_map_core_mechanism">Фильтрация нулей, компактизация, сжатие масок.</td>
+                    </tr>
+                    <tr>
+                        <td><span class="lp-tag o">Core</span> <span style="font-size:11px; color:#64748b;">(плотные данные - контрольный подслучай)</span></td>
+                        <td data-translate="csm_map_core_dense_symptom">Много плотных данных: плотные GEMM, большие веса моделей. Регулярный паттерн доступа, фильтровать нечего.</td>
+                        <td data-translate="csm_map_core_dense_mechanism"><em>Не применяется (эталон объёма данных для сравнения).</em></td>
+                    </tr>
+                    <tr>
+                        <td><span class="lp-tag c">Layout</span></td>
+                        <td data-translate="csm_map_layout_symptom">Конфликты банков памяти GPU/NPU, высокий coal_stall, низкий Coalescing Ratio при высокой occupancy.</td>
+                        <td data-translate="csm_map_layout_mechanism">Request Sorter, Coalescer и Repack: сначала упорядочиваем адреса, потом объединяем транзакции, при необходимости переупаковываем данные.</td>
+                    </tr>
+                    <tr>
+                        <td><span class="lp-tag m">Flow</span></td>
+                        <td data-translate="csm_map_flow_symptom">Отказы MSHR, остановки конвейера scoreboard, переполнение очередей промахов.</td>
+                        <td data-translate="csm_map_flow_mechanism">Предварительная сортировка, дедупликация, детерминированная подача запросов пакетами.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="mw-callout mw-callout-example" style="margin-top:16px;">
+            <strong data-translate="csm_map_conclusion_title">Вывод.</strong>
+            <span data-translate="csm_map_conclusion_body">
+                GigaSparse не решает все Sparse-проблемы одним универсальным механизмом. Разреженные данные (Core, целевой подслучай) получают фильтрацию и сжатие. Плотные GEMM (Core, контрольный подслучай) служат эталоном объёма данных - GigaSparse их не адресует. Нерегулярные ядра (Layout) получают сортировку адресов и переупаковку. Для ядер с перегрузкой очередей (Flow) GigaSparse применяет дедупликацию и детерминированную подачу запросов пакетами - это разгружает очереди.
+            </span>
+        </div>
+    </section>
+
+    <!-- ===== 3. ДЕТАЛИЗАЦИЯ МЕХАНИЗМА LAYOUT ===== -->
+    <section class="section container" id="layout-detail">
+        <h2 class="section-title"><span class="num">3</span> <span data-translate="csm_layout_title">Механизм GigaSparse для Sparse-класса Layout</span></h2>
+        <p class="section-subtitle" data-translate="csm_layout_subtitle">
+            Sparse-класс Layout - наиболее показательный для GigaSparse. Ниже разобрано, что именно делает IP-блок на уровне последовательности шагов.
+        </p>
+
+        <div class="lp-table-wrap" style="margin-top: 16px; padding: 24px;">
+            <div style="display: flex; flex-direction: column; gap: 12px; max-width: 720px; margin: 0 auto; font-size: 14px; color: #cbd5e1;">
+                <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 14px 18px; text-align: center;" data-translate="csm_layout_step0">Список координат, индексов или маска</div>
+                <div style="text-align: center; color: #64748b; font-size: 18px;">↓</div>
+                <div style="background: rgba(139,92,246,0.08); border: 1px solid rgba(139,92,246,0.3); border-radius: 12px; padding: 14px 18px; text-align: center;">
+                    <strong>Address Generation (XYL)</strong><br>
+                    <span style="font-size: 13px; color: #94a3b8;" data-translate="csm_layout_step1">Генерация физических адресов только для нужных элементов</span>
+                </div>
+                <div style="text-align: center; color: #64748b; font-size: 18px;">↓</div>
+                <div style="background: rgba(37,99,235,0.1); border: 1px solid rgba(37,99,235,0.35); border-radius: 12px; padding: 14px 18px; text-align: center;">
+                    <strong>Request Sorter</strong> <span style="font-size: 12px; color: #60a5fa;">- ключевой блок для Layout</span><br>
+                    <span style="font-size: 13px; color: #94a3b8;" data-translate="csm_layout_step2">Упорядочивание адресов по ключу «bank / row / column»</span>
+                </div>
+                <div style="text-align: center; color: #64748b; font-size: 18px;">↓</div>
+                <div style="background: rgba(34,197,94,0.08); border: 1px solid rgba(34,197,94,0.3); border-radius: 12px; padding: 14px 18px; text-align: center;">
+                    <strong>Coalescer</strong><br>
+                    <span style="font-size: 13px; color: #94a3b8;" data-translate="csm_layout_step3">Объединение соседних запросов в более длинные транзакции</span>
+                </div>
+                <div style="text-align: center; color: #64748b; font-size: 18px;">↓</div>
+                <div style="background: rgba(234,179,8,0.08); border: 1px solid rgba(234,179,8,0.3); border-radius: 12px; padding: 14px 18px; text-align: center;">
+                    <strong>Repack (опционально)</strong><br>
+                    <span style="font-size: 13px; color: #94a3b8;" data-translate="csm_layout_step4">Переупаковка собранных данных в удобный для потребителя вид</span>
+                </div>
+                <div style="text-align: center; color: #64748b; font-size: 18px;">↓</div>
+                <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 14px 18px; text-align: center;" data-translate="csm_layout_step5">Упорядоченный поток в память или в вычислитель</div>
+            </div>
+        </div>
+
+        <div class="card-grid" style="margin-top: 20px;">
+            <div class="card">
+                <h3 data-translate="csm_layout_detail1_title">Что решает Sorter</h3>
+                <p data-translate="csm_layout_detail1_body">
+                    Сортировка адресов по ключу «bank / row» превращает хаотичный поток запросов в группы, идущие подряд. Это напрямую снижает число конфликтов банков памяти GPU/NPU и позволяет coalescing работать эффективнее.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="csm_layout_detail2_title">Что решает Coalescer</h3>
+                <p data-translate="csm_layout_detail2_body">
+                    После сортировки Coalescer объединяет соседние обращения в более длинные транзакции. Вместо десятков мелких запросов по 4–8 байт получается несколько пакетов по 32–128 байт. Это снижает coal_stall и давление на MSHR.
+                </p>
+            </div>
+            <div class="card">
+                <h3 data-translate="csm_layout_detail3_title">Что решает Repack</h3>
+                <p data-translate="csm_layout_detail3_body">
+                    Repack переупаковывает уже собранные данные в более удобный для потребителя вид: из разбросанного потока - в непрерывный буфер, выровненный под ширину шины и банки. Это снижает будущие конфликты L1 у вычислительного ядра.
+                </p>
+            </div>
+        </div>
+
+        <div class="mw-callout mw-callout-example" style="margin-top:16px;">
+            <strong data-translate="csm_layout_conclusion_title">Вывод.</strong>
+            <span data-translate="csm_layout_conclusion_body">
+                Механизм Layout в GigaSparse работает за счёт изменения порядка и формы запросов до того, как они попадут в кэш-иерархию GPU/NPU. Sorter упорядочивает адреса, Coalescer объединяет транзакции, Repack готовит данные для следующего потребителя. Это три разных шага, и каждый решает свою часть проблемы Layout.
+            </span>
+        </div>
+    </section>
+
+    <!-- ===== 4. МЕТРИКИ GIGASPARSE ===== -->
+    <section class="section container" id="passports">
+        <h2 class="section-title"><span class="num">4</span> <span data-translate="csm_s3_title">Метрики GigaSparse: описания</span></h2>
+        <p class="section-subtitle" data-translate="csm_s3_subtitle">
+            Для каждой метрики указано: что она показывает, к какому Sparse-классу относится, с какой метрикой GPU её можно сопоставить и когда она особенно полезна. Все метрики GigaSparse - модельные: они вычисляются по результатам симуляции, а не измеряются напрямую на GPU. <strong>Метрики Core относятся к целевому подслучаю - разреженным данным.</strong> На плотных данных (плотные GEMM) эти метрики не показывают выигрыша для GigaSparse.
+        </p>
+
+        <div class="lp-table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th data-translate="csm_pass_th_metric">Метрика GigaSparse</th>
+                        <th data-translate="csm_pass_th_answers">Что показывает</th>
+                        <th data-translate="csm_pass_th_useful">Когда особенно полезна</th>
+                        <th data-translate="csm_pass_th_analog">Метрика GPU для сопоставления</th>
+                        <th data-translate="csm_pass_th_class">Sparse-класс</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr id="metric-effective-bandwidth">
+                        <td><strong>Effective Bandwidth</strong></td>
+                        <td data-translate="csm_pass_effbw_desc">Сколько полезных байт в секунду реально доставлено в вычислитель после фильтрации.</td>
+                        <td data-translate="csm_pass_effbw_useful">Сравнение «до/после» фильтрации на разреженных данных.</td>
+                        <td>L2_BW и загрузка портов кэша L2</td>
+                        <td><span class="lp-tag o">Core</span> <span style="font-size:10px; color:#64748b;">(разреж.)</span></td>
+                    </tr>
+                    <tr id="metric-sparse-hit">
+                        <td><strong>Sparse Hit Rate</strong></td>
+                        <td data-translate="csm_pass_hit_desc">Какая доля прочитанных данных оказалась полезной после фильтрации.</td>
+                        <td data-translate="csm_pass_hit_useful">Сильная разреженность или наличие масок.</td>
+                        <td>L2 hit rate на чтение и L1D miss rate</td>
+                        <td><span class="lp-tag o">Core</span> <span style="font-size:10px; color:#64748b;">(разреж.)</span></td>
+                    </tr>
+                    <tr id="metric-energy-op">
+                        <td><strong>Energy/Op</strong></td>
+                        <td data-translate="csm_pass_energy_desc">Стоимость доставки одного полезного элемента или события. Главная метрика для Edge и бортовых систем: именно она определяет время работы от батареи.</td>
+                        <td data-translate="csm_pass_energy_useful">Edge, батарея, роботы, бортовые системы.</td>
+                        <td>AccelWattch: энергия на токен</td>
+                        <td><span class="lp-tag o">Core</span> <span style="font-size:10px; color:#64748b;">(разреж.)</span></td>
+                    </tr>
+                    <tr id="metric-coalescing-ratio">
+                        <td><strong>Coalescing Ratio</strong></td>
+                        <td data-translate="csm_pass_coal_desc">Насколько поток запросов упорядочен: сколько транзакций приходится на один запрос до и после сортировки.</td>
+                        <td data-translate="csm_pass_coal_useful">Высокий coal_stall на GPU-стороне.</td>
+                        <td>coal_stall в долях от общего числа циклов</td>
+                        <td><span class="lp-tag c">Layout</span></td>
+                    </tr>
+                    <tr id="metric-l1-conflict-index">
+                        <td><strong>L1 Conflict Index</strong></td>
+                        <td data-translate="csm_pass_l1conf_desc">Сколько конфликтов доступа к кэшу L1 приходится на одно обращение после применения переупаковки данных.</td>
+                        <td data-translate="csm_pass_l1conf_useful">Много конфликтов банков памяти при высокой occupancy.</td>
+                        <td>bank conflicts, делённые на общее число обращений</td>
+                        <td><span class="lp-tag c">Layout</span></td>
+                    </tr>
+                    <tr id="metric-mshr-pressure">
+                        <td><strong>MSHR Pressure</strong></td>
+                        <td data-translate="csm_pass_mshr_desc">Какую нагрузку запросы создают на очередь промахов MSHR.</td>
+                        <td data-translate="csm_pass_mshr_useful">Рост отказов MSHR.</td>
+                        <td>MSHR entry fail, делённый на общее число обращений</td>
+                        <td><span class="lp-tag m">Flow</span></td>
+                    </tr>
+                    <tr id="metric-determinism-score">
+                        <td><strong>Determinism Score</strong></td>
+                        <td data-translate="csm_pass_det_desc">Разброс задержки между прогонами. Целевое значение - ноль: одинаковый вход должен давать одинаковое время отклика.</td>
+                        <td data-translate="csm_pass_det_useful">Нужна предсказуемая задержка: роботы, системы реального времени, конвейеры.</td>
+                        <td>W0_Scoreboard, делённый на общее число циклов (косвенно)</td>
+                        <td><span class="lp-tag m">Flow</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="mw-callout mw-callout-example" style="margin-top:16px;">
+            <strong data-translate="csm_pass_conclusion_title">Вывод.</strong>
+            <span data-translate="csm_pass_conclusion_body">
+                Каждая ключевая метрика GigaSparse сопоставляется с конкретной метрикой GPU и описывает ситуацию, в которой она максимально полезна. Это позволяет для любого эксперимента указать, какой именно механизм GigaSparse улучшил метрику: объём на разреженных данных (Core, целевой подслучай), структуру доступа (Layout) или нагрузку на очереди (Flow).
+            </span>
+        </div>
+    </section>
+
+    <!-- ===== 5. СОПОСТАВЛЕНИЕ ===== -->
+    <section class="section container" id="mapping">
+        <h2 class="section-title"><span class="num">5</span> <span data-translate="csm_s4_title">Сопоставление метрик с GPU и его ограничения</span></h2>
+        <p class="section-subtitle" data-translate="csm_s4_subtitle">
+            Сопоставление не является прямым отображением. У каждой пары метрик есть ограничение, которое нужно учитывать при интерпретации.
+        </p>
+
+        <div class="lp-table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th data-translate="csm_map_th_gs">Метрика GigaSparse</th>
+                        <th data-translate="csm_map_th_gpu">Метрика GPU</th>
+                        <th data-translate="csm_map_th_careful">Что нужно учитывать</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Effective Bandwidth</td>
+                        <td>L2_BW</td>
+                        <td data-translate="csm_map_careful_effbw">L2_BW - абсолютная величина. Для корректного сравнения её нужно нормировать на пиковую пропускную способность конкретной конфигурации GPU.</td>
+                    </tr>
+                    <tr>
+                        <td>Sparse Hit Rate</td>
+                        <td>L2 read hit rate</td>
+                        <td data-translate="csm_map_careful_hit">Hit rate зависит от размера кэша в модели. На разных GPU или при разном размере кэша значения будут различаться.</td>
+                    </tr>
+                    <tr>
+                        <td>Energy/Op</td>
+                        <td>AccelWattch: энергия на токен</td>
+                        <td data-translate="csm_map_careful_energy">AccelWattch - это модель мощности. Значения носят оценочный характер.</td>
+                    </tr>
+                    <tr>
+                        <td>Coalescing Ratio</td>
+                        <td>coal_stall в долях от общего числа циклов</td>
+                        <td data-translate="csm_map_careful_coal">coal_stall - гибридный индикатор: он растёт и от нерегулярности (Layout), и от переполнения очередей (Flow). Сравнивать нужно вместе с конфликтами банков памяти L1 и отказами MSHR.</td>
+                    </tr>
+                    <tr>
+                        <td>L1 Conflict Index</td>
+                        <td>bank conflicts, делённые на общее число обращений</td>
+                        <td data-translate="csm_map_careful_l1conf">Конфликты кэша L1 возможны и при регулярном, но неудачно выровненном доступе. Высокое значение не всегда означает нерегулярность.</td>
+                    </tr>
+                    <tr>
+                        <td>MSHR Pressure</td>
+                        <td>MSHR entry fail, делённый на общее число обращений</td>
+                        <td data-translate="csm_map_careful_mshr">Отказы MSHR растут не только от нерегулярности, но и от объёма запросов. Нужно смотреть вместе с DRAM-трафиком.</td>
+                    </tr>
+                    <tr>
+                        <td>Determinism Score</td>
+                        <td>W0_Scoreboard, делённый на общее число циклов</td>
+                        <td data-translate="csm_map_careful_det">Детерминизм у GPU - это свойство. Сравнивать нужно разброс задержки между прогонами; scoreboard напрямую сравнивать нельзя.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- ===== 6. МАТРИЦА ===== -->
+    <section class="section container" id="matrix">
+        <h2 class="section-title"><span class="num">6</span> <span data-translate="csm_s5_title">Пример: распределение CUDA-ядер по Sparse-классам</span></h2>
+        <p class="section-subtitle" data-translate="csm_s5_subtitle">
+            Матрица показывает, что разные CUDA-ядра относятся к разным Sparse-классам. GigaSparse не решает все CUDA-ядра через один универсальный механизм. В Sparse Dashboard такая таблица будет строиться автоматически для каждого эксперимента.
+        </p>
+
+        <div class="lp-table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th data-translate="csm_matrix_th_kernel">Ядро</th>
+                        <th>Core (объём) - разреж. (целевой)</th>
+                        <th>Core (объём) - плотн. (контрольный)</th>
+                        <th>Layout (структура)</th>
+                        <th>Flow (очереди)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>CUDA-ядро nvjet_hsh_*</strong> <span class="mw-badge-example">пример</span></td>
+                        <td class="lp-cmp-no">нет, плотные данные</td>
+                        <td class="lp-cmp-yes">да, эталон объёма данных (22,36 млн чтений)</td>
+                        <td class="lp-cmp-no">нет, 0 конфликтов</td>
+                        <td class="lp-cmp-no">нет, паттерн регулярный</td>
+                    </tr>
+                    <tr>
+                        <td><strong>CUDA-ядро act_and_mul</strong> <span class="mw-badge-example">пример</span></td>
+                        <td class="lp-cmp-no">нет, низкий L2_BW</td>
+                        <td class="lp-cmp-no">нет, не плотные</td>
+                        <td class="lp-cmp-yes">да, 1,48 млн конфликтов</td>
+                        <td class="lp-cmp-part">частично</td>
+                    </tr>
+                    <tr>
+                        <td><strong>CUDA-ядро FlashAttnFwdSm90</strong> <span class="mw-badge-example">пример</span></td>
+                        <td class="lp-cmp-part">частично, Sparse Attention</td>
+                        <td class="lp-cmp-no">нет</td>
+                        <td class="lp-cmp-part">частично, 268 тыс. конфликтов</td>
+                        <td class="lp-cmp-yes">да, varlen и MSHR</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="mw-callout mw-callout-example" style="margin-top:16px;">
+            <strong data-translate="csm_matrix_conclusion_title">Вывод.</strong>
+            <span data-translate="csm_matrix_conclusion_body">
+                Плотные GEMM (CUDA-ядро nvjet_hsh_*) относятся к контрольному подслучаю Core - эталон объёма данных, не целевой для GigaSparse. Разреженные данные с большим объёмом (Sparse Attention, разреженные веса) относятся к целевому подслучаю Core - фильтрация нулей и компактизация дают выигрыш. CUDA-ядро act_and_mul - пример Layout: вычисления загружены хорошо, но структура доступа к памяти создаёт более одного конфликта на обращение. CUDA-ядро FlashAttention относится к Flow: локальность хорошая, но нерегулярность varlen создаёт нагрузку на очереди. GigaSparse для каждого класса применяет свой механизм.
+            </span>
+        </div>
+    </section>
+
+    <!-- ===== 7. ДАЛЬШЕ ===== -->
+    <section class="section container" id="next">
+        <h2 class="section-title"><span class="num">7</span> <span data-translate="csm_s6_title">Куда дальше</span></h2>
+
+        <div class="card-grid">
+            <div class="card">
+                <h3 data-translate="csm_next_dash_title">Sparse Dashboard</h3>
+                <p data-translate="csm_next_dash_body">Массив экспериментов по ядрам, алгоритмам и платформам. Каждая карточка будет ссылаться сюда на определение метрики.</p>
+                <span class="lp-tag c" style="margin-top:10px; display:inline-block;" data-translate="csm_next_dash_status">Страница готовится</span>
+            </div>
+            <div class="card">
+                <h3 data-translate="csm_next_mwm_title">Метрики Memory Wall</h3>
+                <p data-translate="csm_next_mwm_body">Определения метрик, по которым видно проблему: кэш, шина, очереди, остановки конвейера.</p>
+                <a href="memory-wall-metrics.html" class="flow-arrow" data-translate="csm_next_mwm_link">Перейти →</a>
+            </div>
+            <div class="card">
+                <h3 data-translate="csm_next_cs_title">Sparse.Co-Simulator</h3>
+                <p data-translate="csm_next_cs_body">Назначение симулятора и почему он позволяет проверять преимущества технологии.</p>
+                <a href="co-simulator.html" class="flow-arrow" data-translate="csm_next_cs_link">Перейти →</a>
+            </div>
+        </div>
+
+        <div style="margin-top: 48px; display:flex; gap:16px; flex-wrap:wrap;">
+            <a href="co-simulator.html" class="btn-secondary" data-translate="doc_back_cs">← Sparse.Co-Simulator</a>
+            <a href="../examples/index.html" class="btn-primary" data-translate="doc_next_examples">К примерам →</a>
+        </div>
+    </section>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="container footer">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <a href="../index.html" class="logo" style="text-decoration:none;">
+                    <div class="logo-icon" style="width:32px;height:32px;font-size:14px;">G</div>
+                    <span class="logo-text" style="font-size:20px;">Giga<span>Sparse</span></span>
+                </a>
+                <p data-translate="footer_desc">GigaSparse - Fabless IP для AI ускорителей нового поколения.</p>
+            </div>
+            <div class="footer-col">
+                <h4 data-translate="footer_products">Продукты</h4>
+                <ul>
+                    <li><a href="../examples/llm-attention.html" data-translate="footer_inference">GigaSparse для LLM Attention</a></li>
+                    <li><a href="../examples/neuromorphic.html" style="color:#a78bfa;" data-translate="footer_training">GigaSparse для Нейроморфов</a></li>
+                    <li><a href="../examples/edge-ai.html" style="color:#fbbf24;" data-translate="footer_hpc_interconnect">Ultra-Low Power for Edge AI</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4 data-translate="footer_resources">Ресурсы</h4>
+                <ul>
+                    <li><a href="index.html" data-translate="footer_docs">Документация</a></li>
+                    <li><a href="../examples/index.html" data-translate="footer_examples">Примеры</a></li>
+                    <li><a href="https://github.com/" target="_blank" rel="noopener">GitHub</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4 data-translate="footer_company">Компания</h4>
+                <ul>
+                    <li><a href="../about.html" data-translate="footer_about">О нас</a></li>
+                    <li><a href="../team.html" data-translate="footer_team">Команда</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© 2026 GigaSparse. All rights reserved.</span>
+            <div class="footer-bottom-links">
+                <a href="#">Twitter</a>
+                <a href="#">LinkedIn</a>
+                <a href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../assets/js/common.js"></script>
+</body>
+</html>

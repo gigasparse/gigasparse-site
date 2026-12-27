@@ -1,6 +1,13 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
+    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-PRPTJSNC"></script>
+    <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    </script>    
+        
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>GigaSparse для нейроморфного вычислителя AX - Примеры</title>
@@ -97,7 +104,7 @@
             <div class="card" style="border: 2px solid rgba(234,179,8,0.6);">
                 <h3><span class="lp-tag c">после FPGA</span> <span data-translate="neuro_legend_later_title">Layout Engine и Queue Manager</span></h3>
                 <p data-translate="neuro_legend_later_body">
-                    То, что появится позже - после того как <strong>GigaSparse Core</strong> будет полностью реализован на FPGA и появится доступ к аппаратным метрикам платформы (конфликтам памяти, очередям, пулам сообщений). Это <strong>Layout Engine</strong> и <strong>Queue Manager</strong>. На схеме доставки событий они не показаны, потому что работают не с объёмом потока событий, а с layout данных в памяти и с неравномерностью поступления запросов в очередях. На всех блоках «после FPGA» используется <strong>оранжевая окантовка</strong> - один цвет для обоих механизмов, потому что цвет кодирует статус, а не механизм. До этого момента они остаются гипотезой переноса концепции с GPU-профилей.
+                    То, что появится позже - после того как <strong>GigaSparse Core</strong> будет полностью реализован на FPGA и появится доступ к аппаратным метрикам платформы (конфликтам памяти, очередям, пулам сообщений). Это <strong>Layout Engine</strong> и <strong>Queue Manager</strong>. Они работают не с «объёмом» потока событий (данных) в чип, а с layout данных в памяти и с неравномерностью поступления запросов в очередях. На всех блоках «после FPGA» используется <strong>оранжевая окантовка</strong>. Данные механизмы пока остаются гипотезой переноса концепции с GPU-профилей в область нейроформов.
                 </p>
             </div>
         </div>
@@ -142,7 +149,7 @@
     <section class="section container" id="problem">
         <h2 class="section-title"><span class="num">2</span> <span data-translate="neuro_s2_title">С чем именно работает GigaSparse: три Sparse-класса неэффективности</span></h2>
         <p class="section-subtitle" data-translate="neuro_s2_subtitle">
-            Финальный этап доставки данных до вычислительного ядра AX - это три независимых класса оптимизаций (способа пред-обработки). В таблице - описание каждого класса: т.е. что происходит, на каком факте архитектуры AX или GPU-профиле это основано, и какой механизм GigaSparse это решает. <p>&nbsp;</p> <strong>В нейроморфном сценарии Core - целевой Sparse-класс</strong>: GigaSparse Core уже фильтрует шум и нули в потоке событий. Но в GPU-сценарии Core - контрольный класс (эталон объёма), см. страницу <a href="../docs/memory-wall-metrics.html" style="color:#60a5fa;">Метрики Memory Wall</a>.
+            Финальный этап доставки данных до вычислительного ядра AX - это три независимых класса оптимизаций (способа пред-обработки). В таблице - описание каждого класса: т.е. что происходит, на каком факте архитектуры AX или GPU-профиле это основано, и какой механизм GigaSparse эту проблему решает. <p>&nbsp;</p> <strong>В нейроморфном сценарии Core - целевой Sparse-класс</strong>: GigaSparse Core уже фильтрует шум и нули в потоке событий. Но в GPU-сценарии Core - контрольный класс (эталон объёма), см. страницу <a href="../docs/memory-wall-metrics.html" style="color:#60a5fa;">Метрики Memory Wall</a>.
         </p>
 
         <div class="mw-callout mw-callout-definition" style="margin-bottom: 20px;">
@@ -222,9 +229,9 @@
         </div>
 
         <div class="mw-callout mw-callout-example" style="margin-top:24px;">
-            <strong data-translate="neuro_s2_conclusion_title">Почему выбраны эти три класса.</strong>
+            <strong data-translate="neuro_s2_conclusion_title">Почему выбраны именно эти три класса.</strong>
             <span data-translate="neuro_s2_conclusion_body">
-                Sparse-класс Core предварительно подтверждается прямо на архитектуре AX: входные очереди переполняются из-за объёма потока данных, ядра тратят такты на события без полезной информации, а предобработка выполняется на CPU через OpenCV. Sparse-класс Flow на AX описан на уровне архитектуры: входные очереди и пулы сообщений есть, но метрик переполнения в открытых материалах нет - их нужно получить на FPGA-стенде. Sparse-класс Layout подтверждён на профилях GPU-ядер (Accel-Sim, H100-SASS): CUDA ядро act_and_mul имеет 1 476 208 конфликтов памяти при 1 370 880 обращениях. Методика измерения - на странице <a href="../docs/memory-wall-metrics.html" style="color:#60a5fa;">Метрики Memory Wall</a>. Перенос Layout и Flow на AX - гипотеза до FPGA-измерений.
+                Sparse-класс Core предварительно подтверждается прямо на архитектуре AX: входные очереди переполняются из-за объёма потока данных, ядра тратят такты на события без полезной информации, а предобработка выполняется на CPU через OpenCV. Sparse-класс Flow на AX описан на уровне архитектуры: входные очереди и пулы сообщений есть, но метрик переполнения в открытых материалах нет - их нужно получить на FPGA-стенде. Sparse-класс Layout подтверждён на профилях GPU-ядер (Accel-Sim, H100-SASS): например, CUDA ядро act_and_mul имеет 1 476 208 конфликтов памяти при 1 370 880 обращениях. Методика измерения - на странице <a href="../docs/memory-wall-metrics.html" style="color:#60a5fa;">Метрики Memory Wall</a>. Перенос Layout и Flow на архитектуру AX - гипотеза до FPGA-измерений.
             </span>
         </div>
     </section>
@@ -440,7 +447,7 @@
             <div class="card">
                 <h3 data-translate="neuro_sol_adv3_title">Детерминированный FSM</h3>
                 <p data-translate="neuro_sol_adv3_body">
-                    Архитектура <strong>GigaSparse</strong> - конечный автомат, а не универсальное RISC-ядро. Это даёт предсказуемую задержку доставки, критичную для сертифицированных ОСРВ реального времени. Если целевая ОС подтверждена - см. открытые вопросы в whitepaper.
+                    Архитектура <strong>GigaSparse</strong> - конечный автомат, а не универсальное RISC-ядро. Это даёт предсказуемую задержку доставки, критичную для сертифицированных RTOS реального времени.
                 </p>
             </div>
             <div class="card">
@@ -463,7 +470,7 @@
             <div class="card">
                 <h3 data-translate="neuro_boundary_not_title">Не заменяет ядро вычислителя AX</h3>
                 <p data-translate="neuro_boundary_not_body">
-                    <strong>GigaSparse</strong> не претендует на внутреннюю логику ядра, включая аппаратный пропуск пустых узлов матрицы процедур. Зона <strong>GigaSparse</strong> - доставка данных до ядра. Если вычислитель AX сам фильтрует нули, ценность Core-уровня снижается, но <strong>Layout Engine</strong> и <strong>Queue Manager</strong> остаются.
+                    <strong>GigaSparse</strong> не претендует на внутреннюю логику ядра, включая аппаратный пропуск пустых узлов матрицы процедур. Зона <strong>GigaSparse</strong> - доставка данных до ядра. Если вычислитель AX сам фильтрует нули, ценность Core-уровня снижается, но механизмы <strong>Layout Engine</strong> и <strong>Queue Manager</strong> остаются.
                 </p>
             </div>
             <div class="card">
@@ -911,6 +918,5 @@
         </div>
     </footer>
 
-    <script src="../assets/js/common.js"></script>
 </body>
 </html>

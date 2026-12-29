@@ -7,11 +7,11 @@
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
     </script>    
-        
+
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>GigaSparse + Streamer для фотонного процессора - Примеры</title>
-    <meta name="description" content="Streamer и GigaSparse - электронная обвязка фотонного процессора: плотные блоки 32×32, формат-конверсия, сборка разреженных KV/Top-K и детерминированная подача под лазерный импульс." />
+    <title>GigaSparse + Streamer для фотонного процессора SX - Примеры</title>
+    <meta name="description" content="Streamer и GigaSparse - электронная обвязка фотонного процессора SX: плотные блоки 32×32, формат-конверсия, сборка разреженных KV/Top-K и детерминированная подача под лазерный импульс." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -55,21 +55,21 @@
     <section class="hero container" style="padding-top: 40px;">
         <div class="hero-badge">
             <span class="dot"></span>
-            <span data-translate="photo_badge">Пример · Фотонный процессор</span>
+            <span data-translate="photo_badge">Пример · Фотонный процессор SX</span>
         </div>
 
         <h1 class="hero-title" style="font-size: clamp(32px, 6vw, 56px);">
-            GigaSparse для <span class="highlight">фотонного процессора</span>
+            GigaSparse для <span class="highlight">фотонного процессора SX</span>
         </h1>
                 
         <div style="max-width: 860px; margin: 0 auto 28px; padding: 24px 28px; background: linear-gradient(135deg, rgba(37,99,235,0.08), rgba(124,58,237,0.05)); border: 1px solid rgba(37,99,235,0.25); border-radius: 18px; text-align: left;">
             <p style="font-size: clamp(17px, 1.9vw, 21px); font-weight: 600; color: #e5e7eb; line-height: 1.55; margin: 0;" data-translate="photo_one_liner">
-                Фотонный чип умножает матрицу 32×32 на вектор за один такт на частоте 600 МГц. Но чтобы это умножение работало, модель должна быть в квантованном виде - 4–6 бит, блочные scale-факторы 32×32. <strong>Streamer</strong> (продукт GigaSparse) и <strong>GigaSparse Core</strong> делают это сжатие аппаратно эффективным: Streamer <em>будет</em> распаковывать NVFP4/FP8 и применять scale-факторы на лету (целевой контур, подтверждение на FPGA), GigaSparse собирает разреженные KV/Top-K и фильтрует нули. Без этой обвязки оптическое ядро простаивает, а по открытым материалам энергоэффективность гибридной системы сегодня определяется именно качеством электронной обвязки.
+                Фотонный чип SX умножает матрицу 32×32 на вектор за один такт на частоте 600 МГц. Чтобы это умножение работало, модель должна быть в квантизованном виде - 4–6 бит, с блочными коэффициентами масштабирования (scale-факторами) 32×32. Квантизация нужна потому, что оптическое умножение выполняется в аналоговом тракте, а разрядность ЦАП/АЦП ограничена (ENOB 4–6 бит): модель должна быть представлена в низкобитном виде. <strong>Streamer</strong> (продукт GigaSparse) и <strong>GigaSparse Core</strong> делают это сжатие аппаратно эффективным: Streamer <em>будет</em> распаковывать NVFP4/FP8 и применять коэффициенты масштабирования на лету (целевой контур, подтверждение на FPGA), GigaSparse собирает разреженные KV/Top-K и фильтрует нули. Без этой обвязки оптическое ядро SX простаивает, а по открытым материалам энергоэффективность гибридной опто-электронной системы сегодня определяется именно качеством электронной обвязки.
             </p>
         </div>
 
         <p style="font-size:13px; color:#64748b; max-width: 860px; margin: 0 auto 24px; text-align: left;" data-translate="photo_disclaimer">
-            Фотонный процессор - обезличенное обозначение разработки одного из российских центров квантовых технологий. Характеристики (матрица 32×32, ~600 МГц, ENOB 4–6 бит) соответствуют открытым материалам. Связка GigaSparse + Streamer для фотонного тракта - архитектурная гипотеза, которую предстоит подтвердить на co-simulation и FPGA.
+            Фотонный чип SX - обезличенное обозначение разработки одного из российских центров квантовых технологий. Характеристики (матрица 32×32, ~600 МГц, ENOB 4–6 бит) соответствуют открытым материалам. Связка GigaSparse + Streamer для фотонного тракта - архитектурная гипотеза, которую предстоит подтвердить на этапах co-simulation и FPGA.
         </p>
     </section>
 
@@ -94,26 +94,26 @@
 
     <!-- ===== 1. КВАНТИЗАЦИЯ - ПЕРВЫЙ ФОКУС ===== -->
     <section class="section container" id="quant">
-        <h2 class="section-title"><span class="num">1</span> <span data-translate="photo_s1_title">Квантизация становится аппаратно эффективной</span></h2>
+        <h2 class="section-title"><span class="num">1</span> <span data-translate="photo_s1_title">Квантизация становится эффективной на аппаратном уровне</span></h2>
         <p class="section-subtitle" data-translate="photo_s1_subtitle">
-            Квантизация (4–6 бит, блочные scale-факторы 32×32) - необходимое условие для фотонного чипа. Алгоритмы (Minima, AstraLoRA, QAT) сжимают и калибруют модель на GPU. Streamer и GigaSparse делают это сжатие рабочим на железе.
+            Квантизация (4–6 бит, блочные коэффициенты масштабирования 32×32) - необходимое условие для фотонного чипа SX: оптическое умножение идёт в аналоговом тракте, и разрядность ЦАП/АЦП ограничена. Алгоритмы квантизации (Minima, AstraLoRA, QAT) на этапе подготовки модели сжимают веса и калибруют коэффициенты масштабирования. Streamer и GigaSparse Core делают это сжатие на уровне железа.
         </p>
 
         <div class="mw-callout mw-callout-definition" style="margin-bottom: 20px;">
             <strong data-translate="photo_minima_attribution_title">Что такое Minima.</strong>
             <span data-translate="photo_minima_attribution_body">
-                Minima - независимый исследовательский проект (Berkeley); приведён как пример совместимого с фотоникой рецепта квантизации. Проект не связан с фотонным чипом и не является частью стека GigaSparse.
+                Minima - независимый исследовательский проект (Berkeley); приведён как пример совместимого с фотоникой способа квантизации. Проект напрямую не связан с фотонным чипом SX и не является частью стека GigaSparse.
             </span>
         </div>
 
         <div class="card-grid">
             <div class="card" style="border-left: 3px solid #60a5fa;">
-                <h3 data-translate="photo_quant1_title">Распаковка и scale-факторы на лету <span class="lp-tag c" style="font-size:10px;">после FPGA</span></h3>
+                <h3 data-translate="photo_quant1_title">Распаковка и коэффициенты масштабирования на лету <span class="lp-tag c" style="font-size:10px;">после FPGA</span></h3>
                 <p data-translate="photo_quant1_body">
-                    Streamer (см. ниже) <em>будет</em> читать блоки 32×32 из HBM в сверхплотном формате (NVFP4/FP8), применять per-block scale-факторы и распаковывать значения в формат, оптимальный для ЦАП. Это снижает нагрузку на шину HBM и энергопотребление ЦАП. Целевой контур, подтверждение на FPGA.
+                    Streamer (см. ниже) <em>будет</em> читать блоки 32×32 из HBM в сверхплотном формате (NVFP4/FP8), применять коэффициенты масштабирования (scale-факторы) и распаковывать значения в формат, оптимальный для ЦАП. Это снижает нагрузку на шину HBM и энергопотребление ЦАП. Целевой контур - это этап прототипирования: возможность этого появится после реализации на FPGA и совместных измерений с моделью фотонного ядра. До этого - архитектурная гипотеза.
                 </p>
                 <p style="margin-top: 10px; font-size: 12px; color: #94a3b8;" data-translate="photo_quant1_granularity">
-                    Аппаратный тракт поддерживает нативный блок формата (NVFP4 - E4M3-скейл на 16 элементов) и заранее гармонизированные скейлы под тайл 32×32 оптического ядра.
+                    Аппаратный тракт поддерживает нативный блок формата (NVFP4 - E4M3-скейл на 16 элементов) и заранее согласованные коэффициенты масштабирования под тайл 32×32 оптического ядра. «Согласованные» означают, что коэффициенты вычислены на этапе квантизации так, чтобы соответствовать границам блока 32×32, в котором оптическое ядро выполняет умножение.
                 </p>
             </div>
             <div class="card" style="border-left: 3px solid #a78bfa;">
@@ -131,15 +131,15 @@
             <div class="card" style="border-left: 3px solid #22c55e;">
                 <h3 data-translate="photo_quant4_title">Мы не заменяем алгоритмы квантизации</h3>
                 <p data-translate="photo_quant4_body">
-                    Minima, AstraLoRA, GPTQ, AWQ - алгоритмический контур на GPU. Streamer и GigaSparse потребляют уже квантованные тензоры и делают доставку эффективной. Калибровка, вычисление scale-факторов и обучение адаптеров остаются в software-домене.
+                    Minima, AstraLoRA, GPTQ, AWQ - алгоритмический контур подготовки модели (выполняется на GPU или CPU). Streamer и GigaSparse потребляют уже квантизованные тензоры и делают доставку данных эффективной. Калибровка, вычисление коэффициентов масштабирования и обучение адаптеров остаются в software-домене.
                 </p>
             </div>
         </div>
 
         <div class="mw-callout mw-callout-definition" style="margin-top: 20px;">
-            <strong data-translate="photo_quant_formula_title">Формула эффективности:</strong>
+            <strong data-translate="photo_quant_formula_title">Формула эффективности GigaSparse для фотоники:</strong>
             <span data-translate="photo_quant_formula_body">
-                Софт сжимает и калибрует. Streamer + GigaSparse доставляют данные. Фотоника эффективно умножает. Выигрыш возникает за счет синергии примененных методов.
+                Алгоритмы квантизации (Minima, AstraLoRA, QAT) на этапе подготовки модели сжимают веса и калибруют коэффициенты масштабирования. Streamer + GigaSparse доставляют данные. Фотоника эффективно умножает. Выигрыш возникает за счёт синергии применённых методов.
             </span>
         </div>
     </section>
@@ -148,7 +148,7 @@
     <section class="section container" id="roles">
         <h2 class="section-title"><span class="num">2</span> <span data-translate="photo_s2_title">Кто что делает</span></h2>
         <p class="section-subtitle" data-translate="photo_s2_subtitle">
-            GigaSparse не заменяет алгоритмы квантизации и не подменяет оптическое ядро фотонного процессора.
+            GigaSparse не заменяет алгоритмы квантизации и не подменяет оптическое ядро фотонного чипа SX.
         </p>
 
         <div class="lp-table-wrap">
@@ -163,7 +163,7 @@
                 <tbody>
                     <tr>
                         <td><strong data-translate="photo_roles_algo_name">Алгоритмы (Minima, AstraLoRA, QAT)</strong></td>
-                        <td data-translate="photo_roles_algo_zone">Сжатие модели, калибровка scale-факторов, компенсация аналоговых ошибок (offline, на GPU)</td>
+                        <td data-translate="photo_roles_algo_zone">Сжатие модели, калибровка коэффициентов масштабирования, компенсация аналоговых ошибок (offline, на GPU или CPU)</td>
                         <td data-translate="photo_roles_algo_not">Не доставляет данные в реальном времени и не управляет шиной</td>
                     </tr>
                     <tr>
@@ -171,7 +171,7 @@
                         <td data-translate="photo_roles_streamer_zone">
                             Плотные регулярные блоки 32×32;<br>
                             формат-конверсия (NVFP4 / FP8 → формат ЦАП);<br>
-                            применение per-block scale-факторов на лету;<br>
+                            применение коэффициентов масштабирования на лету;<br>
                             double buffering; подготовка к синхронизации с лазером
                         </td>
                         <td data-translate="photo_roles_streamer_not">Не умеет gather по произвольному списку координат</td>
@@ -181,13 +181,13 @@
                         <td data-translate="photo_roles_giga_zone">
                             Сборка разреженных структур (KV-кэш, Top-K, латенты MLA, MoE experts);<br>
                             Sparsity / Noise Filter;<br>
-                            сортировка и коалесценция транзакций;<br>
+                            сортировка и объединение транзакций;<br>
                             компактный буфер для электронной/оптической части
                         </td>
                         <td data-translate="photo_roles_giga_not">Не конвертирует dense-форматы, не калибрует модель и не вычисляет Top-K индексы - отбор делает индексер, блок принимает готовый список координат</td>
                     </tr>
                     <tr>
-                        <td><strong data-translate="photo_roles_photonic_name">Фотонный чип</strong></td>
+                        <td><strong data-translate="photo_roles_photonic_name">Фотонный чип SX</strong></td>
                         <td data-translate="photo_roles_photonic_zone">Аналоговое матричное умножение 32×32 на вектор за один такт</td>
                         <td data-translate="photo_roles_photonic_not">Softmax, LayerNorm, Attention routing, управление памятью, обучение</td>
                     </tr>
@@ -198,15 +198,15 @@
 
     <!-- ===== 3. STREAMER ===== -->
     <section class="section container" id="streamer">
-        <h2 class="section-title"><span class="num">3</span> <span data-translate="photo_s3_title">Streamer (продукт GigaSparse): аппаратный движок регулярной доставки</span></h2>
+        <h2 class="section-title"><span class="num">3</span> <span data-translate="photo_s3_title">Streamer: аппаратный движок регулярной доставки</span></h2>
         <p class="section-subtitle" data-translate="photo_s3_subtitle">
-            Streamer - это не «ещё одно имя». Это отдельный продукт линейки GigaSparse, который закрывает плотный контур: подаёт блоки 32×32 под оптическое MVM и готовит форматы для ЦАП.
+            Streamer - это отдельный продукт линейки GigaSparse (IP ядро), который закрывает плотный контур: подаёт блоки 32×32 под оптическое MVM и готовит форматы для ЦАП.
         </p>
 
         <div class="mw-callout mw-callout-definition" style="margin-bottom: 20px;">
-            <strong data-translate="photo_streamer_origin_title">Streamer - часть GigaSparse.</strong>
+            <strong data-translate="photo_streamer_origin_title">Streamer - это часть GigaSparse.</strong>
             <span data-translate="photo_streamer_origin_body">
-                Streamer развивает архитектуру 2D-DMA с формат-конверсией. Вместе с GigaSparse Core он образует полную электронную обвязку фотонного процессора.
+                Streamer развивает архитектуру 2D-DMA с конверсией форматов. Вместе с GigaSparse Core он образует полную электронную обвязку для фотонного процессора SX.
             </span>
         </div>
 
@@ -220,7 +220,7 @@
             <div class="card">
                 <h3 data-translate="photo_streamer_do_title">Что делает в фотонном тракте</h3>
                 <p data-translate="photo_streamer_do_body">
-                    Подача блоков 32×32 под оптическое MVM; распаковка низкобитных форматов и подготовка к ЦАП (целевой контур, подтверждение на FPGA); применение per-block scale-факторов; double buffering, чтобы оптическое ядро не простаивало между блоками; синхронизация с лазерным импульсом.
+                    Подача блоков 32×32 под оптическое MVM; распаковка низкобитных форматов и подготовка к ЦАП (целевой контур, подтверждение на FPGA); применение коэффициентов масштабирования; double buffering, чтобы оптическое ядро не простаивало между блоками; синхронизация с лазерным импульсом.
                 </p>
             </div>
             <div class="card">
@@ -242,18 +242,18 @@
     <section class="section container" id="problem">
         <h2 class="section-title"><span class="num">4</span> <span data-translate="photo_s4_title">Почему электронная обвязка - главное узкое место</span></h2>
         <p class="section-subtitle" data-translate="photo_s4_subtitle">
-            Оптическое ядро быстрое. Система в целом - нет, пока данные не готовы к моменту лазерного импульса.
+            Оптическое ядро SX работает на частоте порядка 600 МГц, но фотонная система в целом не покажет преимущества, пока данные не готовы к моменту лазерного импульса.
         </p>
 
         <div class="card-grid">
             <div class="card">
-                <h3 data-translate="photo_problem1_title">Что умеет фотонный чип</h3>
+                <h3 data-translate="photo_problem1_title">Что умеет фотонный чип SX</h3>
                 <p data-translate="photo_problem1_body">
                     Умножение матрицы 32×32 на вектор в аналоговом оптическом тракте. Частота порядка 600 МГц. Эффективная разрядность ограничена ЦАП/АЦП и шумами (ENOB 4–6 бит).
                 </p>
             </div>
             <div class="card">
-                <h3 data-translate="photo_problem2_title">Чего фотонный чип не умеет</h3>
+                <h3 data-translate="photo_problem2_title">Чего фотонный чип SX не умеет</h3>
                 <p data-translate="photo_problem2_body">
                     Нелинейности, нормализацию, Softmax, маршрутизацию MoE, сборку KV-кэша, работу с разреженными индексами, управление HBM. Всё это - классическая электроника и многократные O-E-O преобразования.
                 </p>
@@ -261,7 +261,7 @@
             <div class="card">
                 <h3 data-translate="photo_problem3_title">Где теряется выигрыш</h3>
                 <p data-translate="photo_problem3_body">
-                    Если данные опаздывают к лазерному импульсу - такт потерян. Если в ЦАП уходит шум и нули - энергия тратится впустую. Если обращения к HBM случайные - шина утилизируется на единицы процентов. В итоге система не показывает преимущества над GPU именно из-за обвязки.
+                    Фотонный чип тактируется лазерным импульсом (CW-источник, ~600 МГц): каждый импульс - один такт оптического MVM. Если данные не успели к импульсу - этот такт пропадает. Если в ЦАП уходит шум и нули - энергия тратится впустую. Если обращения к HBM случайные - шина утилизируется на единицы процентов. В итоге система не демонстрирует преимущества над GPU именно из-за обвязки.
                 </p>
             </div>
         </div>
@@ -269,7 +269,7 @@
         <div class="mw-callout mw-callout-example" style="margin-top: 22px;">
             <strong data-translate="photo_problem_conclusion_title">Последствия для архитектуры.</strong>
             <span data-translate="photo_problem_conclusion_body">
-                Оптимизация только GEMM недостаточна. Конкурентоспособность гибридной фотонной системы определяется тем, насколько детерминированно и компактно электронная часть кормит оптическое ядро.
+                Оптимизация только GEMM недостаточна. Конкурентоспособность гибридной фотонной системы определяется тем, насколько детерминированно и компактно электронная часть поставляет данные в оптическое ядро SX.
             </span>
         </div>
     </section>
@@ -285,7 +285,7 @@
             <div class="card" style="border: 2px solid rgba(37,99,235,0.55);">
                 <h3 data-translate="photo_paths_dense_title">Плотный контур → Streamer (продукт GigaSparse)</h3>
                 <p data-translate="photo_paths_dense_body">
-                    Веса и активации, нарезанные на блоки 32×32 под оптическое ядро. Нужны: 2D-адресация, чтение scale-факторов, распаковка NVFP4/FP8, запись готового блока в буфер ЦАП, double buffering, чтобы ядро не ждало.
+                    Веса и активации, нарезанные на блоки 32×32 под оптическое ядро SX. Нужны: 2D-адресация, чтение коэффициентов масштабирования, распаковка NVFP4/FP8, запись готового блока в буфер ЦАП, double buffering, чтобы ядро не ждало.
                 </p>
                 <p style="margin-top: 12px; font-size: 13px; color: #94a3b8;" data-translate="photo_paths_dense_note">
                     Это регулярный поток. Gather здесь не нужен - нужна конвейерная доставка и формат-конверсия.
@@ -295,7 +295,7 @@
             <div class="card" style="border: 2px solid rgba(167,139,250,0.55);">
                 <h3 data-translate="photo_paths_sparse_title">Разреженный контур → GigaSparse Core (продукт GigaSparse)</h3>
                 <p data-translate="photo_paths_sparse_body">
-                    KV-кэш, Top-K индексы Sparse Attention, латентные векторы MLA, выбранные эксперты MoE. Адреса хаотичны. Без сортировки и коалесценции шина работает в режиме мелких случайных транзакций.
+                    KV-кэш, Top-K индексы Sparse Attention, латентные векторы MLA, выбранные эксперты MoE. Адреса хаотичны. Без сортировки и объединения транзакций шина работает в режиме мелких случайных транзакций.
                 </p>
                 <p style="margin-top: 12px; font-size: 13px; color: #94a3b8;" data-translate="photo_paths_sparse_note">
                     Здесь нужен XYL-gather, фильтр нулей/шума и компактный выходной буфер.
@@ -306,10 +306,10 @@
         <div class="card" style="margin-top: 22px;">
             <h3 data-translate="photo_paths_why_title">Почему нельзя обойтись одним блоком</h3>
             <p data-translate="photo_paths_why_body">
-                Streamer не умеет собирать данные по произвольному списку координат. GigaSparse не заточен под потоковую распаковку плотных квантованных блоков с per-block scales. Фотонному тракту нужны оба контура: иначе либо простаивает MVM на плотных слоях, либо разваливается Attention/MoE на разреженных.
+                Streamer не умеет собирать данные по произвольному списку координат. А GigaSparse не заточен под потоковую распаковку плотных квантованных блоков с коэффициентами масштабирования. Фотонному тракту нужны оба этих контура: иначе либо простаивает MVM на плотных слоях, либо разваливается Attention/MoE на разреженных.
             </p>
             <p style="margin-top: 12px; font-size: 13px; color: #94a3b8;" data-translate="photo_paths_bridge">
-                Плотный контур обслуживает Streamer, разреженный - механизмы GigaSparse Core (XYL, фильтр, коалесценция). Определения Sparse-классов (Core / Layout / Flow) - в документации.
+                Плотный контур обслуживает Streamer, разреженный - механизмы GigaSparse Core (XYL, фильтр, объединение транзакций). Определения Sparse-классов (Core / Layout / Flow) - в документации.
             </p>
         </div>
     </section>
@@ -319,22 +319,17 @@
         <h2 class="section-title"><span class="num">6</span> <span data-translate="photo_s6_title">Где это может работать: сценарии применения</span></h2>
 
         <div class="mw-callout mw-callout-definition" style="margin-bottom: 20px;">
-            <strong data-translate="photo_legend_title">Как читать пометки «сейчас» и «после FPGA».</strong>
             <span data-translate="photo_legend_body">
-                «Сейчас» - реализовано в GigaSparse Core. «После FPGA» - этап программы измерений, а не обещание готового продукта. До появления цифр по энергии, латентности и утилизации на совместном стенде эти возможности остаются целевыми ориентирами.
+                До появления цифр по энергии, латентности и утилизации на совместном стенде эти возможности остаются целевыми ориентирами.
             </span>
         </div>
-
-        <p class="section-subtitle" data-translate="photo_s6_subtitle">
-            Разные задачи - разные контуры. Для каждого сценария указано, какой контур задействован, кто из блоков обвязки его обслуживает и что это даёт фотонному тракту.
-        </p>
 
         <div class="card-grid">
             <div class="card" style="border-left: 3px solid #f87171;">
                 <h3 data-translate="photo_sc1_title">Sparse Attention (Decode-фаза)</h3>
                 <p data-translate="photo_sc1_class"><span class="lp-tag o">Разреженный контур</span> <span class="lp-tag m" style="font-size:10px;">сейчас</span></p>
                 <p data-translate="photo_sc1_body">
-                    В фазе генерации LLM-модель обращается к KV-кэшу по Top-K индексам. Эти индексы разбросаны по HBM. GigaSparse Core собирает их по XYL-списку, фильтрует нерелевантные токены и подаёт в буфер как плотный блок. Фотонный чип выполняет MVM без простоев на ожидание данных.
+                    В фазе генерации LLM-модель обращается к KV-кэшу по Top-K индексам. Эти индексы разбросаны по HBM. GigaSparse Core собирает их по XYL-списку, фильтрует нерелевантные токены и подаёт в буфер как плотный блок. Фотонный чип SX выполняет MVM без простоев на ожидание данных.
                 </p>
                 <p style="margin-top:10px; font-size:13px; color:#64748b;" data-translate="photo_sc1_metric">
                     Метрики: утилизация канала HBM → фотонный чип, доля отброшенных токенов, задержка на 50-м, 95-м и 99-м процентилях.
@@ -345,10 +340,10 @@
             </div>
 
             <div class="card" style="border-left: 3px solid #a78bfa;">
-                <h3 data-translate="photo_sc2_title">Базовая плотная подача блоков</h3>
+                <h3 data-translate="photo_sc2_title">Базовая подача плотных блоков 32×32</h3>
                 <p data-translate="photo_sc2_class"><span class="lp-tag o">Плотный контур</span> <span class="lp-tag m" style="font-size:10px;">сейчас</span></p>
                 <p data-translate="photo_sc2_body">
-                    Streamer (продукт GigaSparse) загружает плотные блоки 32×32 из HBM и подаёт их в буфер ЦАП. Это базовая подача без распаковки низкобитных форматов. Она уже реализована в GigaSparse Core.
+                    Streamer (продукт GigaSparse) загружает плотные блоки весов и активаций 32×32 из HBM и подаёт их в буфер ЦАП для оптического MVM. Это базовая подача без распаковки низкобитных форматов. Она уже реализована в GigaSparse Core.
                 </p>
                 <p style="margin-top:10px; font-size:13px; color:#64748b;" data-translate="photo_sc2_metric">
                     Метрики: объём данных на шине HBM, утилизация ЦАП.
@@ -359,10 +354,10 @@
                 <h3 data-translate="photo_sc3_title">Аппаратная деквантизация весов</h3>
                 <p data-translate="photo_sc3_class"><span class="lp-tag o">Плотный контур</span> <span class="lp-tag c" style="font-size:10px;">после FPGA</span></p>
                 <p data-translate="photo_sc3_body">
-                    Веса модели хранятся в HBM в сверхплотном формате (4 бита, NVFP4). Streamer <em>будет</em> загружать блоки по 16 элементов, применять E4M3-скейлы на лету и распаковывать в 8/16-битный формат для ЦАП. Это снижает нагрузку на шину HBM и энергопотребление ЦАП. Блочная квантизация 32×32 <em>будет</em> выполняться аппаратно, без участия CPU. Целевой контур, подтверждение на FPGA.
+                    Веса модели хранятся в HBM в сверхплотном формате (4 бита, NVFP4). Streamer <em>будет</em> загружать блоки по 16 элементов, применять E4M3-скейлы на лету и распаковывать в 8/16-битный формат для ЦАП. Это снижает нагрузку на шину HBM и энергопотребление ЦАП. Блочная квантизация 32×32 <em>будет</em> выполняться аппаратно, без участия CPU.
                 </p>
                 <p style="margin-top:10px; font-size:12px; color:#94a3b8;" data-translate="photo_sc3_granularity">
-                    Аппаратный тракт поддерживает нативный блок формата (NVFP4 - E4M3-скейл на 16 элементов) и заранее гармонизированные скейлы под тайл 32×32 оптического ядра.
+                    Аппаратный тракт поддерживает нативный блок формата (NVFP4 - E4M3-скейл на 16 элементов) и заранее согласованные коэффициенты масштабирования под тайл 32×32 оптического ядра.
                 </p>
                 <p style="margin-top:10px; font-size:13px; color:#64748b;" data-translate="photo_sc3_metric">
                     Метрики: объём данных на шине HBM, энергопотребление на один блок 32×32, утилизация ЦАП.
@@ -393,9 +388,9 @@
         </div>
 
         <div class="mw-callout mw-callout-example" style="margin-top:20px;">
-            <strong data-translate="photo_sc_conclusion_title">С чего начать.</strong>
+            <strong data-translate="photo_sc_conclusion_title">С чего можно начать.</strong>
             <span data-translate="photo_sc_conclusion_body">
-                Сценарии Sparse Attention и базовая плотная подача - основные для фотонного чипа и уже реализованы в GigaSparse Core. Аппаратная деквантизация - следующий этап, после FPGA. MLA и MoE - дополнительные направления, которые расширяют область применения.
+                Сценарии Sparse Attention и базовая подача плотных блоков - основные для фотонного чипа SX и уже реализованы в GigaSparse Core. Аппаратная деквантизация - следующий этап, после FPGA. MLA и MoE - дополнительные направления, которые расширяют область применения.
             </span>
         </div>
     </section>
@@ -511,7 +506,7 @@
                     <line x1="180" y1="580" x2="180" y2="540" stroke="#94a3b8" marker-end="url(#arrow)"/>
 
                     <rect x="760" y="360" width="420" height="220" rx="16" fill="url(#photGrad)" stroke="rgba(124,58,237,0.75)" stroke-width="2"/>
-                    <text x="970" y="390" font-size="16" font-weight="bold" text-anchor="middle" fill="#c4b5fd">Фотоника</text>
+                    <text x="970" y="390" font-size="16" font-weight="bold" text-anchor="middle" fill="#c4b5fd">Фотоника SX</text>
                     <text x="970" y="410" font-size="12" text-anchor="middle" fill="#a78bfa">только линейные MVM · y = W x</text>
 
                     <rect x="800" y="440" width="120" height="80" rx="10" fill="rgba(255,255,255,0.03)" stroke="rgba(124,58,237,0.65)"/>
@@ -569,13 +564,13 @@
             <div class="card" style="border: 2px solid rgba(37,99,235,0.6);">
                 <h3><span class="lp-tag m">сейчас</span> <span data-translate="photo_status_now_title">GigaSparse Core</span></h3>
                 <p data-translate="photo_status_now_body">
-                    Фильтрация шума и нулей, сортировка адресов, коалесценция в длинные транзакции, упаковка в компактный буфер. Режимы: Sparse KV Gather, Latent Vector Bundle, MoE Expert Pack, Dense Block (базовая подача).
+                    Фильтрация шума и нулей, сортировка адресов, объединение транзакций в длинные, упаковка в компактный буфер. Режимы: Sparse KV Gather, Latent Vector Bundle, MoE Expert Pack, Dense Block (базовая подача плотных блоков 32×32).
                 </p>
             </div>
             <div class="card" style="border: 2px solid rgba(234,179,8,0.6);">
                 <h3><span class="lp-tag c">после FPGA</span> <span data-translate="photo_status_later_title">Расширение обвязки</span></h3>
                 <p data-translate="photo_status_later_body">
-                    Аппаратное применение блочных scale-факторов 32×32 (применение, а не обучение/калибровка), полноценный format pipeline под NVFP4/FP8, ужесточение синхронизации с лазерным импульсом (целевой zero-jitter delivery), совместные измерения с моделью фотонного ядра.
+                    Аппаратное применение блочных коэффициентов масштабирования 32×32 (применение, а не обучение/калибровка), полноценный format pipeline под NVFP4/FP8, ужесточение синхронизации с лазерным импульсом (целевой zero-jitter delivery), совместные измерения с моделью фотонного ядра.
                 </p>
             </div>
         </div>
@@ -626,8 +621,8 @@
                     </tr>
                     <tr>
                         <td><strong>Dequantized Block</strong></td>
-                        <td>Блок 32×32 с применёнными scale-факторами</td>
-                        <td>Аппаратная подготовка квантованных весов к ЦАП</td>
+                        <td>Блок 32×32 с применёнными коэффициентами масштабирования</td>
+                        <td>Аппаратная подготовка квантизованных весов к ЦАП</td>
                         <td><span class="lp-tag c">после FPGA</span></td>
                     </tr>
                 </tbody>
@@ -637,9 +632,9 @@
 
     <!-- ===== 10. МЕТРИКИ ===== -->
     <section class="section container" id="metrics">
-        <h2 class="section-title"><span class="num">10</span> <span data-translate="photo_s10_title">Какие метрики имеют смысл</span></h2>
+        <h2 class="section-title"><span class="num">10</span> <span data-translate="photo_s10_title">Какие метрики имеют смысл для оценки гибридной опто-электронной системы</span></h2>
         <p class="section-subtitle" data-translate="photo_s10_subtitle">
-            Не «TOPS оптики», а то, что определяет, работает ли система как целое.
+            Метрики, которые показывают, работает ли гибридная система как целое, а не только оптическое ядро.
         </p>
 
         <div class="lp-table-wrap">
@@ -701,7 +696,7 @@
                     <tr>
                         <td><strong>Co-simulation</strong><br/>3–6 мес.</td>
                         <td>C++ модель GigaSparse + Streamer + модель фотонного MVM 32×32</td>
-                        <td>Снижение простоев ядра, компактность потока, детерминизм на синтетических и трассовых входах</td>
+                        <td>Снижение простоев ядра, компактность потока, детерминизм на синтетических и трассовых входных данных</td>
                     </tr>
                     <tr>
                         <td><strong>FPGA-прототип</strong><br/>6–12 мес.</td>
@@ -720,31 +715,25 @@
 
     <!-- ===== 12. ГРАНИЦЫ ===== -->
     <section class="section container" id="boundaries">
-        <h2 class="section-title"><span class="num">12</span> <span data-translate="photo_s12_title">Границы: что мы не утверждаем</span></h2>
+        <h2 class="section-title"><span class="num">12</span> <span data-translate="photo_s12_title">Что GigaSparse не делает</span></h2>
 
         <div class="card-grid">
             <div class="card">
                 <h3 data-translate="photo_boundary1_title">Не заменяем квантизацию</h3>
                 <p data-translate="photo_boundary1_body">
-                    Minima, AstraLoRA, GPTQ, AWQ - алгоритмический контур на GPU. Streamer и GigaSparse потребляют уже квантованные тензоры и делают доставку эффективной.
+                    Minima, AstraLoRA, GPTQ, AWQ - алгоритмический контур подготовки модели (на GPU или CPU). Streamer и GigaSparse потребляют уже квантизованные тензоры и делают доставку эффективной.
                 </p>
             </div>
             <div class="card">
                 <h3 data-translate="photo_boundary2_title">Не ускоряем обучение</h3>
                 <p data-translate="photo_boundary2_body">
-                    Фотонный чип ориентирован на инференс. GigaSparse не выполняет backpropagation и не делает фотонное обучение «готовым продуктом».
+                    Фотонный чип SX ориентирован на инференс. GigaSparse не выполняет backpropagation и не делает фотонное обучение «готовым продуктом».
                 </p>
             </div>
             <div class="card">
-                <h3 data-translate="photo_boundary3_title">Не обещаем space-grade</h3>
-                <p data-translate="photo_boundary3_body">
-                    Простота FSM упрощает возможное внедрение TMR/EDAC, но это свойство архитектуры, а не сертификационный статус.
-                </p>
-            </div>
-            <div class="card">
-                <h3 data-translate="photo_boundary4_title">Не подменяем оптическое ядро</h3>
+                <h3 data-translate="photo_boundary4_title">Не подменяем оптическое ядро SX</h3>
                 <p data-translate="photo_boundary4_body">
-                    Мы не конкурируем с ФИС по TOPS. Мы делаем так, чтобы заявленные TOPS оптики не простаивали из-за памяти и обвязки.
+                    Мы не конкурируем с фотонным ядром по TOPS. Мы делаем так, чтобы заявленные TOPS оптики не простаивали из-за памяти и электронной обвязки.
                 </p>
             </div>
         </div>
@@ -772,7 +761,7 @@
             </div>
             <div class="card">
                 <h3 data-translate="photo_next_wp_title">Whitepaper</h3>
-                <p data-translate="photo_next_wp_body">Полная версия сценария «GigaSparse + Streamer + фотонный процессор»: риски, интерфейсы, открытые вопросы.</p>
+                <p data-translate="photo_next_wp_body">Полная версия сценария «GigaSparse + Streamer + фотонный процессор SX»: риски, интерфейсы, открытые вопросы.</p>
                 <a href="../index.html#contacts" class="flow-arrow" data-translate="photo_next_wp_link">Запросить →</a>
             </div>
         </div>
@@ -827,6 +816,6 @@
         </div>
     </footer>
 
-    <!--<script src="../assets/js/common.js"></script>-->  
+    <script src="../assets/js/common.js"></script>
 </body>
 </html>
